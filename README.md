@@ -1,1 +1,51 @@
-# fitnstyle
+# FitNStyle
+
+Tailor shop management SaaS for Pakistan, in English and Urdu. Website, multi-shop web app, admin panel, JazzCash/Easypaisa subscriptions and an Expo mobile app.
+
+**Live site:** https://fitnstyle.fit · **Try without signup:** https://fitnstyle.fit/demo
+
+## What's inside
+
+| Folder | What it is |
+| --- | --- |
+| `apps/web` | Next.js 16: marketing website (`/`), SaaS app (`/app`), login/signup, shop setup, QR order tracking (`/t/<code>`), super admin (`/admin`) and payment API routes |
+| `apps/mobile` | Expo (SDK 58) app for Android and iPhone: dashboard, orders, customers with measurements, new order, status, payments, WhatsApp, printable/shareable slips |
+| `packages/core` | Shared TypeScript: types, default garments and measurement fields, plans and prices, English/Urdu dictionary, calculations, WhatsApp templates, demo data |
+| `supabase` | Database migration (tables, Row Level Security, triggers, RPCs, storage) and a test suite |
+| `docs/SETUP.md` | Step-by-step guide to go live (Supabase, Vercel, domain, JazzCash, Easypaisa, Play Store) |
+
+## Features
+
+- Customers with saved measurements for any garment; shops can add their own garment types, fields and design options (English + Urdu names)
+- Orders with items, design notes, fabric photos, discount, advance, karigar, delivery date and status (Booked → Cutting → Stitching → Ready → Delivered)
+- 80mm receipt slip with QR tracking code, karigar copy with full measurements, separate measurement slip
+- WhatsApp messages (booking, ready, delivered, payment reminder) with editable templates
+- Payments by cash, JazzCash, Easypaisa or bank; balances everywhere
+- Karigar per-piece rates and monthly pay, expenses, monthly reports with net figure
+- Staff accounts with roles (owner, manager, staff), invites by email
+- English/Urdu switch with full right-to-left layout and Nastaliq font
+- CSV/JSON export and backup
+- Plans: 14-day trial, Starter Rs 999, Pro Rs 1,999, Shop Plus Rs 2,999 per month (yearly = 10 months); read-only when a plan ends
+- Demo mode that runs entirely in the browser
+
+## Run locally
+
+```bash
+npm install
+npm run dev            # http://localhost:3000  (demo mode works without any keys)
+npm run test:db        # database security tests on an in-memory Postgres
+```
+
+Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in the Supabase keys to use real accounts.
+
+Mobile:
+
+```bash
+cd apps/mobile
+npm install --legacy-peer-deps
+npx expo start
+```
+
+## Security model
+
+Every table carries `shop_id` and Row Level Security allows access only to members of that shop. Members cannot change their own plan or dates; only the payment callback (service role, after verifying the gateway's hash or inquiry API) and the admin can. The public tracking page uses a `security definer` function that returns only the order number, status, delivery date, item counts, totals and the customer's first name. See `supabase/tests/rls.test.mjs` for the 25 checks.

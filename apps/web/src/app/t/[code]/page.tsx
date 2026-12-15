@@ -1,0 +1,68 @@
+'use client';
+import { use, useEffect, useState } from 'react';
+import { STATUSES, fmtDate, garmentOf, rs, statusIndex, DEFAULT_GARMENTS, type GarmentType, type PublicTrack, type ShopData } from '@fitnstyle/core';
+import { LangSwitch, useLang } from '@/lib/lang';
+import { sb, supabaseConfigured } from '@/lib/supabase';
+import { Tape } from '@/components/ui';
+
+type Track = PublicTrack & { garments?: GarmentType[] };
+
+export default function TrackPage({ params }: { params: Promise<{ code: string }> }) {
+  const { code } = use(params);
+  const { lang, t } = useLang();
+  const [d, setD] = useState<Track | null | 'none'>(null);
+
+  useEffect(() => {
+    (async () => {
+      if (supabaseConfigured()) {
+        const { data } = await sb().rpc('get_track', { p_code: code });
+        setD(data ? (data as Track) : 'none');
+        return;
+      }
+      // Demo mode: look up the order in this browser's demo shop.
+      try {
+        const s = JSON.parse(localStorage.getItem('fns-demo-v1') || 'null') as ShopData | null;
+        const o = s?.orders.find((x) => x.track_code === code);
+        if (!s || !o) return setD('none');
+        const c = s.customers.find((x) => x.id === o.customer_id);
+        const total = o.items.reduce((a, i) => a + i.qty * i.rate, 0) - (o.discount || 0);
+        setD({
+          shop_name: s.shop.name, shop_phone: s.shop.phone, no: o.no, status: o.status, delivery_date: o.delivery_date,
+          customer_first_name: (c?.name || '').split(' ')[0], items: o.items.map((i) => ({ garment: i.garment, qty: i.qty })),
+          total, paid: s.payments.filter((p) => p.order_id === o.id).reduce((a, p) => a + p.amount, 0), garments: s.shop.settings.garments,
+        });
+      } catch { setD('none'); }
+    })();
+  }, [code]);
+
+  const G = (d && d !== 'none' && d.garments) || DEFAULT_GARMENTS;
+  return (
+    <div className="track">
+      <div className="auth-top"><span className="logo">FitNStyle</span><LangSwitch /></div>
+      <div className="auth-card">
+        <Tape />
+        <div className="auth-in">
+          {d === null && <p>{t('loading')}</p>}
+          {d === 'none' && <p>{t('track_not_found')}</p>}
+          {d && d !== 'none' && (
+            <>
+              <p className="kicker">{d.shop_name}</p>
+              <h1>{t('order_no', { n: d.no })}</h1>
+              <p className="sub">{d.customer_first_name} · {d.items.map((i) => `${i.qty} × ${garmentOf(G, i.garment)[lang]}`).join(', ')}</p>
+              <ol className="tsteps" aria-label={t('track_progress')}>
+                {STATUSES.map((s, i) => <li key={s} className={i <= statusIndex(d.status) ? 'done' : ''} aria-current={i === statusIndex(d.status) ? 'step' : undefined}><span />{t(`st_${s}`)}</li>)}
+              </ol>
+              {d.status === 'ready' && <p className="banner ok">{t('track_ready_msg')}</p>}
+              <div className="money">
+                <div className="ln"><span>{t('delivery')}</span><b>{fmtDate(d.delivery_date, lang, true)}</b></div>
+                <div className="ln"><span>{t('total')}</span><span className="num">{rs(d.total)}</span></div>
+                <div className="ln big"><span>{t('balance')}</span><span className="num">{rs(Math.max(0, d.total - d.paid))}</span></div>
+              </div>
+              {d.shop_phone && <a className="btn block" href={`tel:${d.shop_phone.replace(/[^\d+]/g, '')}`}>{t('track_contact')}: <span className="ltr">{d.shop_phone}</span></a>}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+dist/
+.expo/
+web-build/
+*.log
+.env
+.env.local
+.env*.local
+.vercel
+.DS_Store
+apps/mobile/android/
+apps/mobile/ios/
+*.tsbuildinfo
+next-env.d.ts

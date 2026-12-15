@@ -1,0 +1,23 @@
+{
+  "name": "fitnstyle",
+  "private": true,
+  "version": "1.0.0",
+  "description": "FitNStyle - tailor shop management SaaS (web, website, mobile)",
+  "workspaces": [
+    "packages/core",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/web",
+    "lint": "npm run lint -w apps/web",
+    "typecheck": "npm run typecheck -w packages/core && npm run typecheck -w apps/web",
+    "test:db": "node supabase/tests/rls.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.16"
+  }
+}

@@ -1,0 +1,106 @@
+'use client';
+import { useEffect } from 'react';
+import type { OrderStatus } from '@fitnstyle/core';
+import { useLang } from '@/lib/lang';
+import { useStore } from '@/lib/store';
+
+const P: Record<string, string> = {
+  dashboard: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  orders: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  customers: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2"/>',
+  karigar: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.2 8.2L20 20M8.2 15.8L20 4"/>',
+  expenses: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  reports: '<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>',
+  settings: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  billing: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
+  admin: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  print: '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/>',
+  wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c.3 2 2 3.8 4.5 4.5l1-1.2 1.7.8"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  logout: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  ruler: '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+};
+
+export function Icon({ name, className = '' }: { name: keyof typeof P | string; className?: string }) {
+  return (
+    <svg className={`ic ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: P[name] || '' }} />
+  );
+}
+
+export function StatusPill({ s }: { s: OrderStatus }) {
+  const { t } = useLang();
+  return <span className={`pill s-${s}`}>{t(`st_${s}`)}</span>;
+}
+
+export function Sheet({ title, kicker, wide, onClose, children, foot }: {
+  title: React.ReactNode; kicker?: React.ReactNode; wide?: boolean; onClose: () => void; children: React.ReactNode; foot?: React.ReactNode;
+}) {
+  const { t } = useLang();
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', k);
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', k); document.body.style.overflow = ''; };
+  }, [onClose]);
+  return (
+    <div className="modal">
+      <div className="scrim" onClick={onClose} />
+      <div className={`sheet ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true">
+        <div className="sheet-head">
+          <div>{kicker && <p className="kicker">{kicker}</p>}<h2>{title}</h2></div>
+          <button className="x" onClick={onClose} aria-label={t('close')}><Icon name="close" /></button>
+        </div>
+        <div className="sheet-body">{children}</div>
+        {foot && <div className="sheet-foot">{foot}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function ConfirmHost() {
+  const { confirm, answer } = useStore();
+  const { t } = useLang();
+  if (!confirm) return null;
+  return (
+    <div className="modal ask">
+      <div className="scrim" onClick={() => answer(false)} />
+      <div className="sheet" role="alertdialog" aria-modal="true">
+        <div className="sheet-body"><p className="ask-msg">{confirm.msg}</p></div>
+        <div className="sheet-foot">
+          <button className="btn" onClick={() => answer(false)}>{t('cancel')}</button>
+          <button className="btn danger-solid" autoFocus onClick={() => answer(true)}>{confirm.ok}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Toasts() {
+  const { toasts } = useStore();
+  return (
+    <div className="toasts" aria-live="polite">
+      {toasts.map((x) => <div key={x.id} className={`toast ${x.bad ? 'bad' : ''}`}>{x.msg}</div>)}
+    </div>
+  );
+}
+
+export function Field({ label, children, hint, id }: { label: string; children: React.ReactNode; hint?: React.ReactNode; id?: string }) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {children}
+      {hint && <span className="hint">{hint}</span>}
+    </div>
+  );
+}
+
+export function Tape({ className = '' }: { className?: string }) {
+  return <div className={`tape ${className}`} aria-hidden="true" />;
+}
