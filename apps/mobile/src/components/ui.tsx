@@ -23,7 +23,7 @@ export function Btn({ title, onPress, primary, color, disabled, style }: { title
   const bg = color ? { backgroundColor: color, borderColor: color } : primary ? s.btnPrimary : null;
   return (
     <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={({ pressed }) => [s.btn, bg, { opacity: disabled ? 0.5 : pressed ? 0.8 : 1 }, style]}>
-      <Text style={[s.btnText, (primary || color) && s.btnTextOn]}>{title}</Text>
+      <Text style={[s.btnText, primary && !color && s.btnTextOn, !!color && { color: '#fff' }]}>{title}</Text>
     </Pressable>
   );
 }
@@ -39,7 +39,7 @@ export function Field({ label, style, ...p }: TextInputProps & { label: string }
   return (
     <View style={{ marginBottom: 12, flex: 1 }}>
       <Text style={[s.label, { textAlign: d.align }, d.font]}>{label}</Text>
-      <TextInput placeholderTextColor="#9AA1B2" style={[s.input, { textAlign: p.keyboardType && p.keyboardType !== 'default' ? 'left' : d.align }, style]} {...p} />
+      <TextInput placeholderTextColor="#6F7891" style={[s.input, { textAlign: p.keyboardType && p.keyboardType !== 'default' ? 'left' : d.align }, style]} {...p} />
     </View>
   );
 }
@@ -63,7 +63,7 @@ export function StatusSteps({ value, onChange }: { value: OrderStatus; onChange:
         {STATUSES.map((st, i) => (
           <Pressable key={st} onPress={() => onChange(st)} accessibilityRole="button" accessibilityState={{ selected: i === si }}
             style={{ flex: 1, paddingVertical: 11, alignItems: 'center', backgroundColor: i === si ? C.ink : i < si ? C.surface2 : C.surface }}>
-            <Text style={{ fontSize: 11.5, fontWeight: '700', color: i === si ? '#fff' : i < si ? C.text : C.muted }}>{t(`st_${st}`)}</Text>
+            <Text style={{ fontSize: 11.5, fontWeight: '700', color: i === si ? C.onInk : i < si ? C.text : C.muted }}>{t(`st_${st}`)}</Text>
           </Pressable>
         ))}
       </View>

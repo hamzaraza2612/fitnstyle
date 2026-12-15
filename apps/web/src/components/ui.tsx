@@ -25,6 +25,7 @@ const P: Record<string, string> = {
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   ruler: '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',
 };
 
 export function Icon({ name, className = '' }: { name: keyof typeof P | string; className?: string }) {
@@ -99,6 +100,11 @@ export function Field({ label, children, hint, id }: { label: string; children: 
       {hint && <span className="hint">{hint}</span>}
     </div>
   );
+}
+
+/** The FitNStyle logo (gold on navy). `full` adds the "Tailor management system" line. */
+export function Logo({ full = false, className = '' }: { full?: boolean; className?: string }) {
+  return <img src={full ? '/brand/logo-full.webp' : '/brand/logo-nav.webp'} alt="FitNStyle" className={`logo-img ${full ? 'full' : ''} ${className}`} width={full ? 797 : 428} height={full ? 300 : 160} decoding="async" />;
 }
 
 export function Tape({ className = '' }: { className?: string }) {

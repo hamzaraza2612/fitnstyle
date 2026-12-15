@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { StoreProvider, useStore } from '@/lib/store';
 import { LangSwitch, useLang } from '@/lib/lang';
-import { ConfirmHost, Icon, Tape, Toasts } from '@/components/ui';
+import { ConfirmHost, Icon, Logo, Tape, Toasts } from '@/components/ui';
 import { ModalHost } from '@/components/Modals';
 import type { I18nKey } from '@fitnstyle/core';
 
@@ -33,9 +33,8 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="app">
       <aside className="side">
-        <Tape />
         <div className="brand">
-          <b>FitNStyle</b>
+          <Link href="/app" aria-label="FitNStyle"><Logo /></Link>
           {st.shops.length > 1 ? (
             <select className="shopswitch" value={st.data.shop.id} onChange={(e) => st.switchShop(e.target.value)} aria-label="Shop">
               {st.shops.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -54,7 +53,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
       <div className="main-wrap">
         <header className="topbar">
-          <b>FitNStyle</b>
+          <Link href="/app" aria-label="FitNStyle"><Logo /></Link>
           <div className="topbar-r"><LangSwitch className="dark" /><Link href="/app/settings" aria-label={t('nav_settings')}><Icon name="settings" /></Link></div>
         </header>
         <Tape className="mtape" />

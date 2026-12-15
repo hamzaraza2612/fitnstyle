@@ -20,7 +20,7 @@ export default function More() {
         <View style={{ flexDirection: d.row, gap: 8, padding: 14 }}>
           {(['en', 'ur'] as const).map((l) => (
             <Pressable key={l} onPress={() => setLang(l)} style={{ flex: 1, paddingVertical: 10, borderRadius: 999, alignItems: 'center', backgroundColor: lang === l ? C.ink : C.surface2, borderWidth: 1, borderColor: C.line }}>
-              <Text style={{ fontWeight: '700', color: lang === l ? '#fff' : C.muted }}>{l === 'en' ? 'English' : 'اردو'}</Text>
+              <Text style={{ fontWeight: '700', color: lang === l ? C.onInk : C.muted }}>{l === 'en' ? 'English' : 'اردو'}</Text>
             </Pressable>
           ))}
         </View>

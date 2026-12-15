@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLang } from '@/lib/lang';
 import { useStore } from '@/lib/store';
@@ -24,12 +24,12 @@ export default function Login() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.ink }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: 20, flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled">
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
-            <Text style={{ color: '#fff', fontSize: 26, fontWeight: '800' }}>FitNStyle</Text>
-            <Pressable onPress={() => setLang(lang === 'en' ? 'ur' : 'en')} style={{ backgroundColor: C.tape, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6 }}>
+            <Image source={require('../../assets/logo.png')} accessibilityLabel="FitNStyle" style={{ width: 150, height: 56 }} resizeMode="contain" />
+            <Pressable onPress={() => setLang(lang === 'en' ? 'ur' : 'en')} style={{ backgroundColor: C.gold, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 6 }}>
               <Text style={{ fontWeight: '700', color: C.tapeInk }}>{lang === 'en' ? 'اردو' : 'English'}</Text>
             </Pressable>
           </View>
@@ -45,7 +45,7 @@ export default function Login() {
               <Pressable onPress={() => Linking.openURL(`${SITE_URL}/signup`)} style={{ marginTop: 14 }}><T style={{ color: C.ink, fontWeight: '700', textAlign: 'center' }}>{t('no_account')}</T></Pressable>
             </View>
           </View>
-          <Btn title={t('demo_try')} color="#2C3D6E" onPress={st.startDemo} style={{ marginTop: 16 }} />
+          <Btn title={t('demo_try')} color="#1B2849" onPress={st.startDemo} style={{ marginTop: 16 }} />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

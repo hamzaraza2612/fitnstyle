@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
-import '@fontsource/hanken-grotesk/400.css';
-import '@fontsource/hanken-grotesk/500.css';
-import '@fontsource/hanken-grotesk/600.css';
-import '@fontsource/hanken-grotesk/700.css';
-import '@fontsource/hanken-grotesk/800.css';
+import '@fontsource/montserrat/400.css';
+import '@fontsource/montserrat/500.css';
+import '@fontsource/montserrat/600.css';
+import '@fontsource/montserrat/700.css';
+import '@fontsource/playfair-display/600-italic.css';
+import '@fontsource/playfair-display/700-italic.css';
+import '@fontsource/playfair-display/700.css';
 import '@fontsource/noto-nastaliq-urdu/400.css';
 import '@fontsource/noto-nastaliq-urdu/700.css';
 import './globals.css';
@@ -14,14 +16,13 @@ import { serverPublicConfig } from '@/lib/supabase';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.PUBLIC_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://fitnstyle.fit'),
-  title: { default: 'FitNStyle | Tailor shop management software', template: '%s | FitNStyle' },
+  title: { default: 'FitNStyle | Tailor management system', template: '%s | FitNStyle' },
   description: 'Run your tailor shop from your phone or computer: customer measurements, orders, receipt slips, karigar accounts, WhatsApp messages and reports. In English and Urdu.',
   openGraph: { title: 'FitNStyle', description: 'Tailor shop software in English and Urdu', url: '/', siteName: 'FitNStyle', type: 'website' },
-  icons: { icon: '/icon.svg' },
   manifest: '/manifest.webmanifest',
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#1D2B53' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0A1325' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const c = await cookies();

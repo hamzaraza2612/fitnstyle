@@ -28,11 +28,11 @@ export default function Orders() {
   return (
     <View style={s.screen}>
       <View style={{ padding: 12, gap: 10 }}>
-        <TextInput placeholder={t('orders_search')} placeholderTextColor="#9AA1B2" value={q} onChangeText={setQ} style={[s.input, { textAlign: d.align }]} />
+        <TextInput placeholder={t('orders_search')} placeholderTextColor="#6F7891" value={q} onChangeText={setQ} style={[s.input, { textAlign: d.align }]} />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, flexDirection: d.row }}>
           {tabs.map(([k, l]) => (
             <Pressable key={k} onPress={() => setF(k)} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: f === k ? C.ink : C.line, backgroundColor: f === k ? C.ink : C.surface }}>
-              <Text style={{ color: f === k ? '#fff' : C.muted, fontWeight: '700', fontSize: 13 }}>{t(l)}</Text>
+              <Text style={{ color: f === k ? C.onInk : C.muted, fontWeight: '700', fontSize: 13 }}>{t(l)}</Text>
             </Pressable>
           ))}
         </ScrollView>

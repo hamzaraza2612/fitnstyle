@@ -1,11 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
+import { STATUSES, translate } from '@fitnstyle/core';
 import { LangSwitch, useLang } from '@/lib/lang';
 import { SITE, type SiteKey } from '@/lib/site-i18n';
 import { supportWa } from '@/lib/supabase';
 import { PeriodToggle, PlanCards } from '@/components/PlanCards';
-import { Icon } from '@/components/ui';
+import { Icon, Logo } from '@/components/ui';
 import { LiveDemo } from './LiveDemo';
 
 export function useSite() {
@@ -16,19 +17,19 @@ export function useSite() {
 export function SiteHeader() {
   const s = useSite();
   const [open, setOpen] = useState(false);
-  const links: [string, SiteKey][] = [['#features', 'nav_features'], ['#video', 'nav_video'], ['#pricing', 'nav_pricing'], ['#faq', 'nav_faq']];
+  const links: [string, SiteKey][] = [['/#features', 'nav_features'], ['/#journey', 'nav_journey'], ['/#video', 'nav_video'], ['/#pricing', 'nav_pricing'], ['/#faq', 'nav_faq']];
   return (
     <header className="s-head">
       <div className="s-wrap s-head-in">
-        <Link href="/" className="s-logo"><img src="/icon.svg" alt="" width={30} height={30} />FitNStyle</Link>
+        <Link href="/" className="s-logo" aria-label="FitNStyle"><Logo /></Link>
         <nav className={`s-nav ${open ? 'open' : ''}`} onClick={() => setOpen(false)}>
           {links.map(([h, k]) => <a key={h} href={h}>{s(k)}</a>)}
           <Link href="/login" className="s-login">{s('login')}</Link>
         </nav>
         <div className="s-head-r">
-          <LangSwitch className="dark" />
-          <Link href="/signup" className="btn tape-btn sm">{s('trial')}</Link>
-          <button className="s-burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="menu" /></button>
+          <LangSwitch className="gold" />
+          <Link href="/signup" className="btn gold sm s-head-cta">{s('trial')}</Link>
+          <button className="s-burger" aria-label={s('menu')} aria-expanded={open} onClick={() => setOpen(!open)}><Icon name="menu" /></button>
         </div>
       </div>
     </header>
@@ -39,15 +40,15 @@ export function SiteFooter() {
   const s = useSite();
   return (
     <footer className="s-foot">
-      <div className="tape" />
       <div className="s-wrap s-foot-in">
-        <div><b className="s-logo light"><img src="/icon.svg" alt="" width={26} height={26} />FitNStyle</b><p>fitnstyle.fit</p></div>
+        <Logo full className="s-foot-logo" />
+        <p className="s-foot-tag">{s('footer_tag')}</p>
         <nav>
           <Link href="/privacy">{s('footer_privacy')}</Link>
           <Link href="/terms">{s('footer_terms')}</Link>
           <a href={`https://wa.me/${supportWa()}`} target="_blank" rel="noopener noreferrer">{s('footer_contact')}</a>
         </nav>
-        <p className="s-copy">© {new Date().getFullYear()} FitNStyle. {s('footer_rights')}</p>
+        <p className="s-copy">© {new Date().getFullYear()} FitNStyle · fitnstyle.fit · {s('footer_rights')}</p>
       </div>
     </footer>
   );
@@ -63,23 +64,25 @@ export function Home() {
   const s = useSite();
   const [period, setPeriod] = useState<'monthly' | 'yearly'>('monthly');
   const qs: [SiteKey, SiteKey][] = [['q1', 'a1'], ['q2', 'a2'], ['q3', 'a3'], ['q4', 'a4'], ['q5', 'a5'], ['q6', 'a6']];
+  const mottoLang = s('hero_motto_lang');
   return (
     <div className="site">
       <SiteHeader />
       <section className="s-hero">
         <div className="s-wrap s-hero-in">
           <div className="s-hero-copy">
+            <p className="s-eyebrow"><span />{s('eyebrow')}</p>
             <h1>{s('hero_title')}</h1>
+            <p className="s-motto" lang={mottoLang} dir={mottoLang === 'ur' ? 'rtl' : 'ltr'}>{s('hero_motto')}</p>
             <p className="lead">{s('hero_sub')}</p>
             <div className="s-cta">
-              <Link href="/signup" className="btn tape-btn lg">{s('hero_cta')}</Link>
-              <Link href="/demo" className="btn ghost lg">{s('hero_demo')}</Link>
+              <Link href="/signup" className="btn gold lg">{s('hero_cta')}</Link>
+              <a href="#video" className="btn outline lg"><Icon name="play" />{s('hero_watch')}</a>
             </div>
-            <p className="s-note">{s('hero_note')}</p>
+            <p className="s-note">{s('hero_note')} <Link href="/demo">{s('hero_demo')} →</Link></p>
           </div>
           <LiveDemo lang={lang} />
         </div>
-        <div className="tape s-hero-tape" />
       </section>
 
       <section className="s-strip">
@@ -88,9 +91,26 @@ export function Home() {
         </div>
       </section>
 
+      <section id="journey" className="s-sec s-journey">
+        <div className="s-wrap">
+          <h2 className="s-h2 c">{s('journey_title')}</h2>
+          <p className="lead c">{s('journey_sub')}</p>
+          <ol className="s-steps">
+            {STATUSES.map((st) => (
+              <li key={st} className={st === 'delivered' ? 'last' : ''}>
+                <span className="dot" aria-hidden="true" />
+                <b>{translate(lang, `st_${st}`)}</b>
+                <p>{s(`j_${st}` as SiteKey)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       <section id="features" className="s-sec">
         <div className="s-wrap">
-          <h2 className="s-h2">{s('feat_title')}</h2>
+          <h2 className="s-h2 c">{s('feat_title')}</h2>
+          <p className="lead c">{s('feat_sub')}</p>
           <div className="s-feats">
             {FEATS.map((f) => (
               <article key={f.t} className="s-feat"><span className="s-feat-ic"><Icon name={f.icon} /></span><h3>{s(f.t)}</h3><p>{s(f.d)}</p></article>
@@ -99,18 +119,14 @@ export function Home() {
         </div>
       </section>
 
-      <section className="s-sec alt">
-        <div className="s-wrap">
-          <h2 className="s-h2">{s('how_title')}</h2>
-          <ol className="s-how">
-            {(['1', '2', '3'] as const).map((n) => <li key={n}><span className="s-how-n num">{n}</span><h3>{s(`how_${n}t` as SiteKey)}</h3><p>{s(`how_${n}d` as SiteKey)}</p></li>)}
-          </ol>
-        </div>
-      </section>
-
       <section id="video" className="s-sec s-video">
         <div className="s-wrap s-video-in">
-          <div><h2 className="s-h2">{s('video_title')}</h2><p className="lead">{s('video_sub')}</p><Link href="/demo" className="btn tape-btn">{s('hero_demo')}</Link></div>
+          <div>
+            <p className="s-eyebrow"><span />FitNStyle</p>
+            <h2 className="s-h2">{s('video_title')}</h2>
+            <p className="lead">{s('video_sub')}</p>
+            <Link href="/demo" className="btn outline">{s('hero_demo')}</Link>
+          </div>
           <div className="s-player">
             <video controls preload="metadata" playsInline poster="/media/demo-poster.jpg">
               <source src="/media/fitnstyle-demo.mp4" type="video/mp4" />
@@ -132,12 +148,12 @@ export function Home() {
         </div>
       </section>
 
-      <section id="pricing" className="s-sec alt">
+      <section id="pricing" className="s-sec s-pricing">
         <div className="s-wrap">
-          <h2 className="s-h2">{s('pricing_title')}</h2>
-          <p className="lead">{s('pricing_sub')}</p>
-          <PeriodToggle period={period} setPeriod={setPeriod} />
-          <PlanCards period={period} action={() => <Link href="/signup" className="btn primary block">{s('pricing_cta')}</Link>} />
+          <h2 className="s-h2 c">{s('pricing_title')}</h2>
+          <p className="lead c">{s('pricing_sub')}</p>
+          <div className="c"><PeriodToggle period={period} setPeriod={setPeriod} /></div>
+          <PlanCards period={period} action={(p) => <Link href="/signup" className={`btn block ${p.highlight ? 'gold' : 'outline'}`}>{s('pricing_cta')}</Link>} />
         </div>
       </section>
 
@@ -151,7 +167,7 @@ export function Home() {
       <section className="s-final">
         <div className="s-wrap">
           <h2>{s('cta_title')}</h2><p>{s('cta_sub')}</p>
-          <div className="s-cta center"><Link href="/signup" className="btn primary lg">{s('hero_cta')}</Link><Link href="/demo" className="btn lg">{s('hero_demo')}</Link></div>
+          <div className="s-cta center"><Link href="/signup" className="btn gold lg">{s('hero_cta')}</Link><Link href="/demo" className="btn outline lg">{s('hero_demo')}</Link></div>
         </div>
       </section>
       <SiteFooter />

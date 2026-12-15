@@ -18,7 +18,7 @@ export default function Customers() {
   return (
     <View style={s.screen}>
       <View style={{ padding: 12, gap: 10, flexDirection: d.row }}>
-        <TextInput placeholder={t('cust_search')} placeholderTextColor="#9AA1B2" value={q} onChangeText={setQ} style={[s.input, { flex: 1, textAlign: d.align }]} />
+        <TextInput placeholder={t('cust_search')} placeholderTextColor="#6F7891" value={q} onChangeText={setQ} style={[s.input, { flex: 1, textAlign: d.align }]} />
         <Btn primary title="+" onPress={() => router.push('/customer/new')} style={{ width: 52 }} />
       </View>
       <FlatList data={list} keyExtractor={(c) => c.id} style={{ backgroundColor: C.surface }} ListEmptyComponent={<T style={s.empty}>{t('cust_empty')}</T>}

@@ -39,7 +39,7 @@ export default function CustomerScreen() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, marginBottom: 10, flexDirection: d.row }}>
         {G.map((x) => (
           <Pressable key={x.key} onPress={() => setTab(x.key)} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: tab === x.key ? C.ink : C.line, backgroundColor: tab === x.key ? C.ink : C.surface }}>
-            <Text style={{ color: tab === x.key ? '#fff' : C.text, fontWeight: '700' }}>{x[lang]}{hasMeasurements(c, x.key) ? ' •' : ''}</Text>
+            <Text style={{ color: tab === x.key ? C.onInk : C.text, fontWeight: '700' }}>{x[lang]}{hasMeasurements(c, x.key) ? ' •' : ''}</Text>
           </Pressable>
         ))}
       </ScrollView>

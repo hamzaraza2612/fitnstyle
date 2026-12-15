@@ -97,7 +97,7 @@ export default function OrderScreen() {
         <View style={{ flexDirection: d.row, flexWrap: 'wrap', gap: 6, padding: 12 }}>
           {[{ id: '', name: t('karigar_none') }, ...data.karigars.filter((k) => k.active)].map((k) => (
             <Pressable key={k.id || 'none'} onPress={() => st.updateOrder(o.id, { karigar_id: k.id || null })} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: (o.karigar_id || '') === k.id ? C.ink : C.line, backgroundColor: (o.karigar_id || '') === k.id ? C.ink : C.surface }}>
-              <T style={{ color: (o.karigar_id || '') === k.id ? '#fff' : C.text, fontWeight: '600' }}>{k.name}</T>
+              <T style={{ color: (o.karigar_id || '') === k.id ? C.onInk : C.text, fontWeight: '600' }}>{k.name}</T>
             </Pressable>
           ))}
         </View>

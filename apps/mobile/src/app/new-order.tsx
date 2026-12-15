@@ -48,7 +48,7 @@ export default function NewOrder() {
         <Pressable onPress={() => setCid('')} style={[s.input, { justifyContent: 'center' }]}><T style={{ fontWeight: '700' }}>{c.name} · {c.phone}</T></Pressable>
       ) : (
         <>
-          <TextInput value={q} onChangeText={setQ} placeholder={t('cust_search')} placeholderTextColor="#9AA1B2" style={[s.input, { textAlign: d.align }]} />
+          <TextInput value={q} onChangeText={setQ} placeholder={t('cust_search')} placeholderTextColor="#6F7891" style={[s.input, { textAlign: d.align }]} />
           <View style={[s.card, { marginTop: 6 }]}>
             {picks.map((x) => <Pressable key={x.id} onPress={() => setCid(x.id)} style={[s.row, { flexDirection: d.row }]}><T style={{ flex: 1, fontWeight: '600' }}>{x.name}</T><T style={{ color: C.muted }}>{x.phone}</T></Pressable>)}
             <Pressable onPress={() => router.push('/customer/new?next=order')} style={s.row}><T style={{ color: C.ink, fontWeight: '700' }}>+ {t('new_customer')}</T></Pressable>
@@ -63,7 +63,7 @@ export default function NewOrder() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, flexDirection: d.row }}>
               {G.map((x) => (
                 <Pressable key={x.key} onPress={() => upd(i, { garment: x.key, rate: String(x.rate), style: '' })} style={{ paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: it.garment === x.key ? C.ink : C.line, backgroundColor: it.garment === x.key ? C.ink : C.surface }}>
-                  <Text style={{ color: it.garment === x.key ? '#fff' : C.text, fontWeight: '700' }}>{x[lang]}</Text>
+                  <Text style={{ color: it.garment === x.key ? C.onInk : C.text, fontWeight: '700' }}>{x[lang]}</Text>
                 </Pressable>
               ))}
             </ScrollView>

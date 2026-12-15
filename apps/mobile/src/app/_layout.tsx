@@ -9,10 +9,10 @@ import { C } from '@/lib/theme';
 function Nav() {
   const { mode } = useStore();
   const { t } = useLang();
-  if (mode === 'loading') return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.ink }}><ActivityIndicator color={C.tape} /></View>;
+  if (mode === 'loading') return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.bg }}><ActivityIndicator color={C.gold} /></View>;
   const ready = mode === 'ready';
   return (
-    <Stack screenOptions={{ headerStyle: { backgroundColor: C.ink }, headerTintColor: '#fff', headerTransparent: false, contentStyle: { backgroundColor: C.bg } }}>
+    <Stack screenOptions={{ headerStyle: { backgroundColor: C.navy }, headerTintColor: C.ink, headerTransparent: false, contentStyle: { backgroundColor: C.bg } }}>
       <Stack.Protected guard={ready}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="order/[id]" options={{ title: t('nav_orders') }} />

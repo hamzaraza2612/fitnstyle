@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { accessState, fmtDate, rs } from '@fitnstyle/core';
 import { sb, supabaseConfigured } from '@/lib/supabase';
-import { Tape } from '@/components/ui';
+import { Logo, Tape } from '@/components/ui';
 
 type Row = {
   id: string; name: string; phone: string; city: string; plan: string; trial_ends_at: string | null; paid_until: string | null;
@@ -51,7 +51,7 @@ export default function Admin() {
 
   return (
     <div className="admin">
-      <header className="admin-top"><Link href="/app" className="logo">FitNStyle admin</Link><Link href="/app" className="linkbtn">Back to app</Link></header>
+      <header className="admin-top"><Link href="/app" className="logo" aria-label="FitNStyle admin"><Logo /><span className="admin-tag">Admin</span></Link><Link href="/app" className="linkbtn">Back to app</Link></header>
       <Tape />
       <main className="main">
         {err && <p className="banner bad">{err}</p>}

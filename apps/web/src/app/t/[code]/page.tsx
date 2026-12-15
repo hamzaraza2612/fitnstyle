@@ -1,9 +1,10 @@
 'use client';
+import Link from 'next/link';
 import { use, useEffect, useState } from 'react';
 import { STATUSES, fmtDate, garmentOf, rs, statusIndex, DEFAULT_GARMENTS, type GarmentType, type PublicTrack, type ShopData } from '@fitnstyle/core';
 import { LangSwitch, useLang } from '@/lib/lang';
 import { sb, supabaseConfigured } from '@/lib/supabase';
-import { Tape } from '@/components/ui';
+import { Logo, Tape } from '@/components/ui';
 
 type Track = PublicTrack & { garments?: GarmentType[] };
 
@@ -37,7 +38,7 @@ export default function TrackPage({ params }: { params: Promise<{ code: string }
   const G = (d && d !== 'none' && d.garments) || DEFAULT_GARMENTS;
   return (
     <div className="trackpage">
-      <div className="auth-top"><span className="logo">FitNStyle</span><LangSwitch /></div>
+      <div className="auth-top"><Link href="/" className="logo" aria-label="FitNStyle"><Logo /></Link><LangSwitch /></div>
       <div className="auth-card">
         <Tape />
         <div className="auth-in">

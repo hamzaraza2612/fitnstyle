@@ -8,7 +8,7 @@ const glyph = (g: string) => ({ color }: { color: ColorValue }) => <Text style={
 export default function TabsLayout() {
   const { t } = useLang();
   return (
-    <Tabs screenOptions={{ headerStyle: { backgroundColor: C.ink }, headerTintColor: '#fff', tabBarActiveTintColor: C.ink, tabBarInactiveTintColor: C.muted }}>
+    <Tabs screenOptions={{ headerStyle: { backgroundColor: C.navy }, headerTintColor: C.ink, tabBarStyle: { backgroundColor: C.navy, borderTopColor: 'rgba(242,201,110,0.28)' }, tabBarActiveTintColor: C.ink, tabBarInactiveTintColor: C.muted }}>
       <Tabs.Screen name="index" options={{ title: t('nav_dashboard'), tabBarIcon: glyph('⌂') }} />
       <Tabs.Screen name="orders" options={{ title: t('nav_orders'), tabBarIcon: glyph('☰') }} />
       <Tabs.Screen name="customers" options={{ title: t('nav_customers'), tabBarIcon: glyph('☺') }} />
