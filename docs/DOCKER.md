@@ -22,6 +22,27 @@ Database aur andar ki services internet par khuli nahi hain. Bahar sirf port **8
 - Port 80 aur 443 khule hon
 - Domain ke DNS mein `A` record: `fitnstyle.fit` aur `www.fitnstyle.fit` → server ka IP
 
+## Server par pehle se Nginx chal raha hai? (doosri websites ke saath)
+
+To neeche wale "Pehli dafa" ki jagah sirf ye karein. Aik command sab kuch kar deti hai:
+
+```bash
+curl -fsSL https://get.docker.com | sh          # agar Docker pehle se nahi
+apt install -y certbot python3-certbot-nginx     # agar certbot pehle se nahi
+git clone https://github.com/hamzaraza2612/fitnstyle.git && cd fitnstyle
+./scripts/install-behind-nginx.sh fitnstyle.fit aap-ki-email@gmail.com
+```
+
+Ye script:
+1. `.env` banati hai (secrets, domain, aur ek **khaali local port** khud dhoondti hai, 8081 se aagay)
+2. FitNStyle ko sirf `127.0.0.1:<port>` par chalati hai. Port 80/443 aur aap ki doosri sites ko haath nahi lagati
+3. Nginx mein `fitnstyle.fit` (aur `www`, agar us ka DNS bana ho) ki site banati hai, `nginx -t` se check karke reload karti hai
+4. DNS sahi ho to certbot se HTTPS lagati hai. DNS abhi na bana ho to batati hai, baad mein script dobara chala dein
+
+Dobara chalana mehfooz hai: port, secrets aur pehle se laga SSL waisa hi rehta hai. Phir signup karke `./scripts/make-admin.sh aap-ki-email@gmail.com`.
+
+Is mode mein bhi baqi saare commands (backup, restore, logs, update) bilkul wahi hain, kyunki `.env` mein `COMPOSE_FILE` ye mode khud yaad rakhta hai.
+
 ## Pehli dafa (takreeban 15 minute)
 
 ```bash

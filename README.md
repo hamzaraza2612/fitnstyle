@@ -41,6 +41,8 @@ docker compose up -d --build
 ./scripts/make-admin.sh you@example.com   # after you sign up
 ```
 
+Server already runs Nginx for other sites? Use `./scripts/install-behind-nginx.sh fitnstyle.fit you@example.com` instead: it binds FitNStyle to a free local port, adds the Nginx site and runs certbot.
+
 Full guide (Roman Urdu): [`docs/DOCKER.md`](docs/DOCKER.md). Test results: [`docs/QA-REPORT.md`](docs/QA-REPORT.md).
 
 ## Run locally (development)

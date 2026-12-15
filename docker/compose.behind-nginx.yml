@@ -1,0 +1,7 @@
+# Used when the server already runs Nginx on ports 80/443 (scripts/install-behind-nginx.sh turns it on
+# through COMPOSE_FILE in .env). The gateway then listens only on 127.0.0.1:APP_PORT, plain HTTP,
+# and Nginx forwards the domain to it and handles HTTPS.
+services:
+  gateway:
+    ports: !override
+      - "127.0.0.1:${APP_PORT:-8081}:80"

@@ -13,6 +13,8 @@
 | Data kept after the Docker service itself is stopped and started (like a server reboot); containers came back on their own | **6 / 6 passed** |
 | Backup, then delete a customer, orders and photo, then restore | **6 / 6 passed** (5 failed before restore, as expected) |
 | Database security (`npm run test:db`) | **25 / 25 passed** |
+| Same 83 checks through Nginx in front (behind-Nginx mode, `docker/nginx/site.conf.template`) | **83 / 83 passed** |
+| `install-behind-nginx.sh`: picks a free port, writes `.env` and the Nginx site, runs certbot; rerun keeps port and existing HTTPS; clear message when DNS is not pointed yet | **Passed** (with stand-in nginx/certbot) |
 | Mobile app (web build) logged in to the Docker backend, read orders and measurements, changed status | **Passed**, change confirmed in the database |
 
 ## Bugs found and fixed during this QA
