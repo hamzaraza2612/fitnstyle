@@ -44,7 +44,12 @@ put APP_PORT "$PORT"
 echo "FitNStyle will listen on 127.0.0.1:$PORT"
 
 say "Starting FitNStyle (first time: 5-10 minutes)"
-docker compose up -d --build
+if ! docker compose up -d --build; then
+  # A slow first start (database tables being created) can outlast a health check. Try once more.
+  echo "Some services were slow to start. Waiting 60 seconds and trying again..."
+  sleep 60
+  docker compose up -d || { echo; echo "Still failing. Send the output of: docker compose ps -a && docker compose logs --tail 80 storage auth db"; exit 1; }
+fi
 echo -n "waiting for the app"
 for i in $(seq 1 90); do
   if curl -fsS "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1; then echo " ok"; break; fi
