@@ -15,11 +15,10 @@ export default function TrackPage({ params }: { params: Promise<{ code: string }
   useEffect(() => {
     (async () => {
       if (supabaseConfigured()) {
-        const { data } = await sb().rpc('get_track', { p_code: code });
-        setD(data ? (data as Track) : 'none');
-        return;
+        const { data } = await sb().rpc('get_track', { p_code: code }).then((r) => r, () => ({ data: null }));
+        if (data) { setD(data as Track); return; }
       }
-      // Demo mode: look up the order in this browser's demo shop.
+      // Not a real order: it may be from the /demo shop, which lives only in this browser.
       try {
         const s = JSON.parse(localStorage.getItem('fns-demo-v1') || 'null') as ShopData | null;
         const o = s?.orders.find((x) => x.track_code === code);

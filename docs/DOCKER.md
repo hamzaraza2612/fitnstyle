@@ -140,7 +140,7 @@ Tafseel `docs/SETUP.md` mein hai.
 
 ```bash
 npm install && npx playwright install --with-deps chromium
-BASE_URL=https://fitnstyle.fit ENV_FILE=.env npm run test:e2e   # 83 checks, test accounts banata hai
+BASE_URL=https://fitnstyle.fit ENV_FILE=.env npm run test:e2e   # 84 checks, test accounts banata hai
 docker compose restart
 BASE_URL=https://fitnstyle.fit ENV_FILE=.env npm run test:persist  # data bacha raha?
 npm run test:db                                                    # database security ke 25 checks

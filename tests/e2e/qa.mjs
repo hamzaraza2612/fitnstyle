@@ -213,6 +213,11 @@ await step('tracking page', async () => {
   await page.goto(`${BASE}/t/doesnotexist`);
   await page.waitForTimeout(1500);
   ok((await page.locator('.auth-in').innerText()).includes('not found'), 'unknown tracking code shows not found');
+  // A slip printed from /demo must also open its tracking page on a live server (same browser).
+  await page.goto(`${BASE}/demo`); await page.waitForURL(/\/app$/); await page.waitForSelector('.row');
+  const demoCode = await page.evaluate(() => JSON.parse(localStorage.getItem('fns-demo-v1')).orders.find((o) => o.status === 'ready').track_code);
+  await page.goto(`${BASE}/t/${demoCode}`); await page.waitForSelector('.tsteps', { timeout: 15000 });
+  ok((await page.locator('.auth-in').innerText()).includes('Al-Noor Tailors'), 'demo order QR opens its tracking page on a live server');
   await ctx.close();
 });
 
