@@ -225,6 +225,9 @@ await step('expenses and reports', async () => {
   await P.goto(`${BASE}/app/reports`); await P.waitForSelector('.netbar');
   const rep = await P.locator('.netbar').innerText();
   ok(rep.includes('3,000') && rep.includes('25,000'), 'report shows money received and expenses', rep.replace(/\s+/g, ' '));
+  const barH = await P.locator('.bar .track').first().evaluate((e) => e.getBoundingClientRect().height);
+  ok(barH > 4 && barH < 20, 'report bars are drawn at their normal size', String(barH));
+  ok(await P.locator('.bar').count() >= 6, 'report lists every garment type');
   await shot(P, '05-reports');
 });
 

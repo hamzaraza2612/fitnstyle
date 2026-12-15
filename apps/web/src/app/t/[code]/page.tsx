@@ -37,7 +37,7 @@ export default function TrackPage({ params }: { params: Promise<{ code: string }
 
   const G = (d && d !== 'none' && d.garments) || DEFAULT_GARMENTS;
   return (
-    <div className="track">
+    <div className="trackpage">
       <div className="auth-top"><span className="logo">FitNStyle</span><LangSwitch /></div>
       <div className="auth-card">
         <Tape />

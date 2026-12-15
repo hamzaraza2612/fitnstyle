@@ -13,7 +13,7 @@ Tailor shop management SaaS for Pakistan, in English and Urdu. Website, multi-sh
 | `packages/core` | Shared TypeScript: types, default garments and measurement fields, plans and prices, English/Urdu dictionary, calculations, WhatsApp templates, demo data |
 | `supabase` | Database migration (tables, Row Level Security, triggers, RPCs, storage) and a test suite |
 | `docker-compose.yml`, `docker/`, `scripts/` | Self-hosted stack, Caddy gateway, migration runner, setup/backup/restore/admin scripts |
-| `tests/e2e` | End-to-end QA (81 checks) and a persistence check to run after a restart |
+| `tests/e2e` | End-to-end QA (83 checks) and a persistence check to run after a restart |
 | `docs/` | `DOCKER.md` (self-hosting), `SETUP.md` (payments, Play Store, cloud option), `QA-REPORT.md` |
 
 ## Features

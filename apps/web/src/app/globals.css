@@ -94,7 +94,7 @@ img { max-width: 100%; }
 .banner.bad { background: var(--thread-bg); color: var(--thread); }
 .banner.ok { background: var(--kora-bg); color: var(--kora); }
 .banner.demo { background: var(--indigo-bg); color: var(--ink); }
-.main .banner, .auth .banner, .track .banner { border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; }
+.main .banner, .auth .banner, .trackpage .banner { border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; }
 
 .boot { min-height: 70vh; display: grid; place-items: center; align-content: center; gap: 12px; color: var(--muted); padding: 20px; text-align: center; }
 .boot-tape { width: 160px; border-radius: 3px; }
@@ -316,7 +316,7 @@ a.stat:hover { border-color: var(--muted); }
 .plan-act { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
 
 /* auth + track */
-.auth, .track { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px 16px 40px; }
+.auth, .trackpage { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px 16px 40px; }
 .auth-top { width: min(440px, 100%); display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
 .logo { font-weight: 800; font-size: 20px; text-decoration: none; color: var(--ink); letter-spacing: -.02em; }
 .auth-card { width: min(440px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }

@@ -6,8 +6,8 @@
 
 | Suite | Result |
 | --- | --- |
-| End-to-end, real browser against the Docker stack (`tests/e2e/qa.mjs`) | **81 / 81 passed** |
-| Same suite on a brand new install (`docker compose down -v`, then `up`) | **81 / 81 passed** |
+| End-to-end, real browser against the Docker stack (`tests/e2e/qa.mjs`) | **83 / 83 passed** |
+| Same suite on a brand new install (`docker compose down -v`, then `up`) | **81 / 81 passed** (before the two layout checks were added) |
 | Data kept after `docker compose down` + `up` (`tests/e2e/persist.mjs`) | **6 / 6 passed** |
 | Data kept after `docker compose restart` | **6 / 6 passed** |
 | Data kept after the Docker service itself is stopped and started (like a server reboot); containers came back on their own | **6 / 6 passed** |
@@ -20,7 +20,8 @@
 1. **Browser apps on another address could not log in (CORS).** Supabase's own gateway adds CORS headers; the new Caddy gateway did not, so the login and photo endpoints refused calls from other origins (for example the Expo web build). Fixed in `docker/caddy/Caddyfile`; every API response now carries exactly one `Access-Control-Allow-Origin` header and preflight requests get `204`.
 2. **Setting `ADMIN_EMAIL` broke startup.** psql does not fill variables inside `-c`, so the admin step failed, the `migrate` container exited with an error and `web` never started. Fixed in `docker/migrate/migrate.sh` and `scripts/make-admin.sh`; also tested with a hostile email value (no effect on the database).
 3. **Supabase address and keys were fixed at build time.** One image could not serve different servers. The web app now reads `PUBLIC_URL`, `ANON_KEY` and `SERVICE_ROLE_KEY` when the container starts.
-4. **Backup restore hid errors.** Rewritten to stop the app, restore in a single transaction that stops on the first error, restore photos, then start again.
+4. **Report chart drew a full-screen block.** The tracking page and the report bars shared the CSS class `track`, so each bar became as tall as the screen. Renamed the tracking page class; the QA suite now measures the bar height.
+5. **Backup restore hid errors.** Rewritten to stop the app, restore in a single transaction that stops on the first error, restore photos, then start again.
 
 ## Not covered here
 
@@ -70,6 +71,8 @@
 | unknown tracking code shows not found | Pass |
 | expense saved | Pass |
 | report shows money received and expenses | Pass |
+| report bars are drawn at their normal size | Pass |
+| report lists every garment type | Pass |
 | orders CSV export contains the order | Pass |
 | invite listed as waiting | Pass |
 | staff joins the owner shop through the invite | Pass |
