@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLang } from '@/lib/lang';
-import { sb, supabaseConfigured, SITE_URL } from '@/lib/supabase';
+import { sb, supabaseConfigured, siteUrl } from '@/lib/supabase';
 import { AuthCard } from '@/components/AuthCard';
 import { Field } from '@/components/ui';
 
@@ -25,7 +25,7 @@ export default function Signup() {
     setBusy(true); setErr('');
     const { data, error } = await sb().auth.signUp({
       email: email.trim(), password: pw,
-      options: { data: { full_name: name.trim() }, emailRedirectTo: `${typeof window !== 'undefined' ? window.location.origin : SITE_URL}/setup` },
+      options: { data: { full_name: name.trim() }, emailRedirectTo: `${typeof window !== 'undefined' ? window.location.origin : siteUrl()}/setup` },
     });
     setBusy(false);
     if (error) { setErr(error.message); return; }

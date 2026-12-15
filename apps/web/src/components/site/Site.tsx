@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { LangSwitch, useLang } from '@/lib/lang';
 import { SITE, type SiteKey } from '@/lib/site-i18n';
-import { SUPPORT_WA } from '@/lib/supabase';
+import { supportWa } from '@/lib/supabase';
 import { PeriodToggle, PlanCards } from '@/components/PlanCards';
 import { Icon } from '@/components/ui';
 import { LiveDemo } from './LiveDemo';
@@ -45,7 +45,7 @@ export function SiteFooter() {
         <nav>
           <Link href="/privacy">{s('footer_privacy')}</Link>
           <Link href="/terms">{s('footer_terms')}</Link>
-          <a href={`https://wa.me/${SUPPORT_WA}`} target="_blank" rel="noopener noreferrer">{s('footer_contact')}</a>
+          <a href={`https://wa.me/${supportWa()}`} target="_blank" rel="noopener noreferrer">{s('footer_contact')}</a>
         </nav>
         <p className="s-copy">© {new Date().getFullYear()} FitNStyle. {s('footer_rights')}</p>
       </div>

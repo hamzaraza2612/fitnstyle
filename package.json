@@ -12,7 +12,9 @@
     "build": "npm run build -w apps/web",
     "lint": "npm run lint -w apps/web",
     "typecheck": "npm run typecheck -w packages/core && npm run typecheck -w apps/web",
-    "test:db": "node supabase/tests/rls.test.mjs"
+    "test:db": "node supabase/tests/rls.test.mjs",
+    "test:e2e": "node tests/e2e/qa.mjs",
+    "test:persist": "node tests/e2e/persist.mjs"
   },
   "engines": {
     "node": ">=20"

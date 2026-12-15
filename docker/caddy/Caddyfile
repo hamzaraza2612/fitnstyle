@@ -1,0 +1,61 @@
+{
+	email {$ACME_EMAIL}
+}
+
+# Browser apps on other addresses (for example the Expo web build) may call the API.
+# Same rules as Supabase's own gateway: any origin, keys travel in headers, no cookies.
+(cors) {
+	@preflight method OPTIONS
+	header @preflight {
+		Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD"
+		Access-Control-Allow-Headers "authorization, apikey, content-type, x-client-info, x-upsert, x-supabase-api-version, accept, accept-profile, content-profile, prefer, range, cache-control, tus-resumable, upload-length, upload-metadata, upload-offset"
+		Access-Control-Max-Age "86400"
+	}
+	header {
+		defer
+		Access-Control-Allow-Origin "*"
+		Access-Control-Expose-Headers "Content-Range, Content-Length, X-Total-Count, Location, X-Supabase-Api-Version"
+		-Access-Control-Allow-Credentials
+	}
+	respond @preflight 204
+}
+
+(supabase) {
+	handle_path /auth/v1/* {
+		import cors
+		reverse_proxy auth:9999
+	}
+	handle_path /rest/v1/* {
+		import cors
+		reverse_proxy rest:3000
+	}
+	handle_path /storage/v1/* {
+		import cors
+		request_body {
+			max_size 12MB
+		}
+		reverse_proxy storage:5000
+	}
+}
+
+# Public entry point. SITE_ADDRESS is your domain(s) for automatic HTTPS,
+# e.g. "fitnstyle.fit, www.fitnstyle.fit", or ":80" for a local test.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	import supabase
+	handle {
+		reverse_proxy web:3000
+	}
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		-Server
+	}
+}
+
+# Private address for the web container's server-side calls (payment callbacks).
+# Not published outside the Docker network.
+:8000 {
+	import supabase
+}

@@ -1,7 +1,9 @@
 import 'server-only';
 import crypto from 'node:crypto';
 import { priceFor } from '@fitnstyle/core';
-import { sbAdmin, SITE_URL } from './supabase';
+import { sbAdmin, serverPublicConfig } from './supabase';
+
+const SITE = () => serverPublicConfig().siteUrl;
 
 /* ------------------------------------------------------------------ shared */
 export type StartBody = { shopId: string; plan: 'starter' | 'pro' | 'plus'; period: 'monthly' | 'yearly' };
@@ -49,7 +51,7 @@ export function pkNow(addMinutes = 0) {
   return { stamp: ymd + hms, ymd, hms };
 }
 
-export const billingUrl = (q: string) => `${SITE_URL}/app/billing?pay=${q}`;
+export const billingUrl = (q: string) => `${SITE()}/app/billing?pay=${q}`;
 
 /* ------------------------------------------------------------------ JazzCash (Hosted Checkout v1.1) */
 const JC_URL = {
@@ -92,7 +94,7 @@ export function jazzcashForm(p: { txnRef: string; amount: number; plan: string; 
     pp_BillReference: 'fitnstyle',
     pp_Description: `FitNStyle ${p.plan} ${p.period}`,
     pp_TxnExpiryDateTime: exp.stamp,
-    pp_ReturnURL: `${SITE_URL}/api/pay/jazzcash/return`,
+    pp_ReturnURL: `${SITE()}/api/pay/jazzcash/return`,
     ppmpf_1: p.shopId,
     ppmpf_2: p.plan,
     ppmpf_3: p.period,
@@ -119,7 +121,8 @@ const EP = {
 function epEnv() {
   const storeId = process.env.EASYPAISA_STORE_ID, hashKey = process.env.EASYPAISA_HASH_KEY;
   if (!storeId || !hashKey) throw new HttpError(503, 'Easypaisa is not configured');
-  const base = process.env.EASYPAISA_ENV === 'live' ? EP.live.base : EP.sandbox.base;
+  // EASYPAISA_BASE_URL is only for automated tests against a mock gateway.
+  const base = process.env.EASYPAISA_BASE_URL || (process.env.EASYPAISA_ENV === 'live' ? EP.live.base : EP.sandbox.base);
   return {
     storeId, hashKey, base,
     indexUrl: `${base}/easypay/Index.jsf`,
@@ -146,7 +149,7 @@ export function easypaisaForm(p: { txnRef: string; amount: number; email: string
     emailAddr: p.email,
     expiryDate: `${exp.ymd} ${exp.hms}`,
     orderRefNum: p.txnRef,
-    postBackURL: `${SITE_URL}/api/pay/easypaisa/return`,
+    postBackURL: `${SITE()}/api/pay/easypaisa/return`,
     storeId: env.storeId,
   };
   return { action: env.indexUrl, fields: { ...params, merchantHashedReq: easypaisaHash(params, env.hashKey) } };
@@ -154,7 +157,7 @@ export function easypaisaForm(p: { txnRef: string; amount: number; email: string
 
 export function easypaisaConfirmForm(authToken: string) {
   const env = epEnv();
-  return { action: env.confirmUrl, fields: { auth_token: authToken, postBackURL: `${SITE_URL}/api/pay/easypaisa/confirm` } };
+  return { action: env.confirmUrl, fields: { auth_token: authToken, postBackURL: `${SITE()}/api/pay/easypaisa/confirm` } };
 }
 
 /** Asks Easypaisa directly whether the order was paid. The browser redirect alone is never trusted. */

@@ -1,0 +1,134 @@
+# FitNStyle Docker par chalana (apna server)
+
+Poora system aik command se chalta hai: website, SaaS app, login, database, tasveerein aur HTTPS. Sara data Docker **volumes** mein disk par mehfooz rehta hai. Restart, server reboot, `docker compose down` aur naya version lagane par bhi data nahi mit-ta.
+
+## Kya kya chalta hai
+
+| Container | Kaam | Data kahan |
+| --- | --- | --- |
+| `db` | Postgres 17 (Supabase) | volume `fns_db_data` |
+| `auth` | Login / signup (GoTrue) | database |
+| `rest` | Database API (PostgREST) | database |
+| `storage` | Kapre/design ki tasveerein | volume `fns_storage` |
+| `migrate` | Har `up` par naye database changes lagata hai, phir band ho jata hai | — |
+| `web` | Website + app + payment routes (Next.js) | — |
+| `gateway` | Caddy: aik hi darwaza, HTTPS certificate khud leta aur renew karta hai | volumes `fns_caddy_data`, `fns_caddy_config` |
+
+Database aur andar ki services internet par khuli nahi hain. Bahar sirf port **80** aur **443** khulte hain.
+
+## Server
+
+- Ubuntu 22.04 ya 24.04, kam az kam **2 GB RAM** (4 GB behtar), 2 CPU, 30 GB disk
+- Port 80 aur 443 khule hon
+- Domain ke DNS mein `A` record: `fitnstyle.fit` aur `www.fitnstyle.fit` → server ka IP
+
+## Pehli dafa (takreeban 15 minute)
+
+```bash
+# 1. Docker install
+curl -fsSL https://get.docker.com | sh
+
+# 2. Code
+git clone https://github.com/hamzaraza2612/fitnstyle.git /opt/fitnstyle
+cd /opt/fitnstyle
+
+# 3. Secrets ke saath .env banayein (har cheez khud random banti hai)
+./scripts/setup.sh
+nano .env
+```
+
+`.env` mein sirf ye badlein:
+
+```
+PUBLIC_URL=https://fitnstyle.fit
+SITE_ADDRESS=fitnstyle.fit, www.fitnstyle.fit
+ACME_EMAIL=aap-ki-email@example.com
+SUPPORT_WHATSAPP=923001234567
+```
+
+```bash
+# 4. Chalayein (pehli dafa images aur build mein 5-10 minute)
+docker compose up -d --build
+
+# 5. Halat dekhein: sab "healthy" hone chahiyein
+docker compose ps
+```
+
+Ab `https://fitnstyle.fit` khulega. Signup karke apni dukaan banayein, phir khud ko admin banayein:
+
+```bash
+./scripts/make-admin.sh aap-ki-email@example.com
+```
+
+`https://fitnstyle.fit/admin` par saari dukaanen nazar aayengi.
+
+**`.env` ki copy kisi mehfooz jagah rakhein.** Is ke baghair database nahi khulega.
+
+## Roz ke kaam
+
+| Kaam | Command |
+| --- | --- |
+| Halat dekhna | `docker compose ps` |
+| Logs | `docker compose logs -f web` (ya `auth`, `storage`, `db`) |
+| Restart | `docker compose restart` |
+| Band karna (data rehta hai) | `docker compose down` |
+| Naya version lagana | `git pull && docker compose up -d --build` |
+| Backup | `./scripts/backup.sh` |
+| Backup se wapas | `./scripts/restore.sh backups/<folder>` |
+
+**Sirf `docker compose down -v` data mita deta hai.** Ye kabhi na chalayein jab tak poora data mitana na ho.
+
+### Roz ka automatic backup
+
+```bash
+crontab -e
+# ye line daalein (raat 3:15 baje):
+15 3 * * * cd /opt/fitnstyle && ./scripts/backup.sh >> backups/backup.log 2>&1
+```
+
+Backup `backups/<tareekh>/` mein banta hai: `database.dump`, `storage.tar.gz` (tasveerein) aur `env.backup`. Aakhri 14 backups rakhe jate hain. Behtar hai ke `backups/` folder kabhi kabhi server se bahar bhi copy kar lein (Google Drive, apna computer).
+
+## Email (signup confirm, password reset)
+
+Shuru mein `ENABLE_EMAIL_AUTOCONFIRM=true` hai, yani signup par email confirm nahi hoti. Jab SMTP mil jaye (jaise Brevo, Resend, Zoho ya Gmail app password), `.env` mein `SMTP_*` bharein, `ENABLE_EMAIL_AUTOCONFIRM=false` karein, aur `docker compose up -d` chalayein.
+
+## JazzCash / Easypaisa
+
+`.env` mein `JAZZCASH_*` aur `EASYPAISA_*` bharein, phir `docker compose up -d`. Merchant portal mein return addresses:
+
+- JazzCash: `https://fitnstyle.fit/api/pay/jazzcash/return`
+- Easypaisa: `https://fitnstyle.fit/api/pay/easypaisa/return`
+
+Tafseel `docs/SETUP.md` mein hai.
+
+## Mobile app ko apne server se jorna
+
+`apps/mobile/app.json` mein:
+
+```json
+"extra": {
+  "supabaseUrl": "https://fitnstyle.fit",
+  "supabaseAnonKey": "<.env wali ANON_KEY>",
+  "siteUrl": "https://fitnstyle.fit"
+}
+```
+
+`ANON_KEY` public key hai, app mein daalna theek hai. `SERVICE_ROLE_KEY` **kabhi** app mein na daalein.
+
+## Test (QA) apne server par
+
+```bash
+npm install && npx playwright install --with-deps chromium
+BASE_URL=https://fitnstyle.fit ENV_FILE=.env npm run test:e2e   # 81 checks, test accounts banata hai
+docker compose restart
+BASE_URL=https://fitnstyle.fit ENV_FILE=.env npm run test:persist  # data bacha raha?
+npm run test:db                                                    # database security ke 25 checks
+```
+
+`test:e2e` asli dukaanen aur accounts banata hai, is liye isay live server par customers aane se pehle chalayein, ya kisi test server par.
+
+## Masla ho to
+
+- **HTTPS nahi aa raha:** DNS ka A record server ke IP par hona chahiye aur port 80/443 khule hon. `docker compose logs gateway` dekhein.
+- **Koi container "unhealthy":** `docker compose logs <naam>`. Aksar `.env` mein ghalat value hoti hai.
+- **`.env` mein POSTGRES_PASSWORD badal diya:** database pehli dafa banne par password le leta hai. Purana password wapas karein, ya backup le kar naye volume par restore karein.

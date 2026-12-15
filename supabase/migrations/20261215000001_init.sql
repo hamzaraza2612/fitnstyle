@@ -337,6 +337,17 @@ begin
 end $$;
 revoke execute on function public.activate_subscription(text, jsonb) from public, anon, authenticated;
 
+-- ---------------------------------------------------------------- grants
+-- Explicit, so the result is the same whichever role runs this file (Supabase Cloud or self-hosted).
+-- Row Level Security below decides which rows each role may actually touch.
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+grant select on all tables in schema public to anon;
+grant usage, select on all sequences in schema public to authenticated, service_role;
+grant execute on all functions in schema public to authenticated, service_role;
+grant execute on function public.get_track(text) to anon;
+revoke execute on function public.activate_subscription(text, jsonb) from public, anon, authenticated;
+
 -- ---------------------------------------------------------------- RLS
 alter table public.profiles enable row level security;
 alter table public.shops enable row level security;

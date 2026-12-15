@@ -1,5 +1,7 @@
 # FitNStyle ko live karne ki guide
 
+> **Apne server par Docker se chalana hai?** To `docs/DOCKER.md` dekhein. Wahan Supabase aur Vercel ke account ki zaroorat nahi, sab kuch aik server par chalta hai. Neeche wale hisse 1 se 3 sirf cloud (Supabase + Vercel) ke liye hain. Hisse 4 se 6 (JazzCash, Easypaisa, mobile app) dono tareeqon mein kaam aate hain.
+
 Ye guide un kaamon ke liye hai jo sirf aap kar sakte hain (accounts banana, keys daalna, domain jorna). Har qadam ke saath likha hai ke kitna waqt lagega. Code mein kuch badalne ki zaroorat nahi.
 
 Poora kaam: takreeban **1 se 2 ghante**, JazzCash/Easypaisa merchant approval ke intezar ke ilawa.
@@ -28,7 +30,7 @@ Poora kaam: takreeban **1 se 2 ghante**, JazzCash/Easypaisa merchant approval ke
 1. https://vercel.com par GitHub se login karein.
 2. **Add New > Project** → `hamzaraza2612/fitnstyle` repo chunein.
 3. **Root Directory**: `apps/web` chunein. Framework khud "Next.js" aa jayega.
-4. **Environment Variables** mein `apps/web/.env.example` ki har line daalein (upar wali Supabase keys, aur `NEXT_PUBLIC_SITE_URL=https://fitnstyle.fit`). Apna WhatsApp support number `NEXT_PUBLIC_SUPPORT_WHATSAPP` mein (jaise `923001234567`).
+4. **Environment Variables** mein `apps/web/.env.example` ki har line daalein (upar wali Supabase keys, aur `NEXT_PUBLIC_SITE_URL=https://fitnstyle.fit`). Ye app ab `ANON_KEY`, `SERVICE_ROLE_KEY` aur `PUBLIC_URL` naam bhi samajhti hai, dono chalenge. Apna WhatsApp support number `NEXT_PUBLIC_SUPPORT_WHATSAPP` mein (jaise `923001234567`).
 5. **Deploy** dabayein.
 
 Jab tak Supabase keys nahi daalte, website aur demo (`/demo`) phir bhi chalte rahenge; sirf signup/login band rahega.

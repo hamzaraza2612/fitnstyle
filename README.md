@@ -12,7 +12,9 @@ Tailor shop management SaaS for Pakistan, in English and Urdu. Website, multi-sh
 | `apps/mobile` | Expo (SDK 58) app for Android and iPhone: dashboard, orders, customers with measurements, new order, status, payments, WhatsApp, printable/shareable slips |
 | `packages/core` | Shared TypeScript: types, default garments and measurement fields, plans and prices, English/Urdu dictionary, calculations, WhatsApp templates, demo data |
 | `supabase` | Database migration (tables, Row Level Security, triggers, RPCs, storage) and a test suite |
-| `docs/SETUP.md` | Step-by-step guide to go live (Supabase, Vercel, domain, JazzCash, Easypaisa, Play Store) |
+| `docker-compose.yml`, `docker/`, `scripts/` | Self-hosted stack, Caddy gateway, migration runner, setup/backup/restore/admin scripts |
+| `tests/e2e` | End-to-end QA (81 checks) and a persistence check to run after a restart |
+| `docs/` | `DOCKER.md` (self-hosting), `SETUP.md` (payments, Play Store, cloud option), `QA-REPORT.md` |
 
 ## Features
 
@@ -26,14 +28,28 @@ Tailor shop management SaaS for Pakistan, in English and Urdu. Website, multi-sh
 - English/Urdu switch with full right-to-left layout and Nastaliq font
 - CSV/JSON export and backup
 - Plans: 14-day trial, Starter Rs 999, Pro Rs 1,999, Shop Plus Rs 2,999 per month (yearly = 10 months); read-only when a plan ends
-- Demo mode that runs entirely in the browser
+- `/demo`: a sample shop for visitors to try, kept only in their own browser. Real shops are always stored in Postgres.
 
-## Run locally
+## Run with Docker (recommended)
+
+Everything (Postgres, login, API, photo storage, website/app, HTTPS) runs on one server with Docker. Data is kept in Docker volumes and survives restarts, reboots and upgrades.
+
+```bash
+./scripts/setup.sh            # creates .env with random secrets
+nano .env                     # set PUBLIC_URL, SITE_ADDRESS, ACME_EMAIL
+docker compose up -d --build
+./scripts/make-admin.sh you@example.com   # after you sign up
+```
+
+Full guide (Roman Urdu): [`docs/DOCKER.md`](docs/DOCKER.md). Test results: [`docs/QA-REPORT.md`](docs/QA-REPORT.md).
+
+## Run locally (development)
 
 ```bash
 npm install
 npm run dev            # http://localhost:3000  (demo mode works without any keys)
-npm run test:db        # database security tests on an in-memory Postgres
+npm run test:db        # database security tests (25 checks)
+npm run test:e2e       # full end-to-end QA against BASE_URL (needs Playwright)
 ```
 
 Copy `apps/web/.env.example` to `apps/web/.env.local` and fill in the Supabase keys to use real accounts.
