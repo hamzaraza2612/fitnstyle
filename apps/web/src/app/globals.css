@@ -535,11 +535,7 @@ h2 { font-family: var(--font-display); font-style: italic; font-weight: 700; fon
 .s-hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(55% 70% at 80% 35%, rgba(242,201,110,.12), transparent 65%), radial-gradient(40% 50% at 10% 0%, rgba(80,110,190,.12), transparent 70%); pointer-events: none; }
 .s-hero-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: 56px; align-items: center; padding-top: 76px; padding-bottom: 88px; position: relative; }
 .s-hero h1 { font-family: var(--font-display); font-style: italic; font-weight: 700; font-size: clamp(40px, 5vw, 66px); line-height: 1.05; margin: 22px 0 0; color: var(--text); }
-[dir="rtl"] .s-hero h1 { font-family: var(--font-ur); font-style: normal; font-size: clamp(36px, 4.2vw, 56px); line-height: 1.75; }
-.s-motto { margin: 14px 0 0; color: var(--gold); font-size: 21px; }
-.s-motto[lang="ur"] { font-family: var(--font-ur); line-height: 2.1; text-align: start; }
-[dir="ltr"] .s-motto[lang="ur"] { text-align: left; }
-.s-motto[lang="en"] { font-family: var(--font-display); font-style: italic; }
+[dir="rtl"] .s-hero h1 { font-family: var(--font-ur); font-style: normal; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.9; }
 .lead { font-size: 17.5px; line-height: 1.75; color: #C8CCD8; max-width: 62ch; margin: 14px 0 0; }
 [dir="rtl"] .lead { line-height: 2.2; font-size: 17px; }
 .lead.c { margin-top: 12px; }

@@ -64,7 +64,6 @@ export function Home() {
   const s = useSite();
   const [period, setPeriod] = useState<'monthly' | 'yearly'>('monthly');
   const qs: [SiteKey, SiteKey][] = [['q1', 'a1'], ['q2', 'a2'], ['q3', 'a3'], ['q4', 'a4'], ['q5', 'a5'], ['q6', 'a6']];
-  const mottoLang = s('hero_motto_lang');
   return (
     <div className="site">
       <SiteHeader />
@@ -73,7 +72,6 @@ export function Home() {
           <div className="s-hero-copy">
             <p className="s-eyebrow"><span />{s('eyebrow')}</p>
             <h1>{s('hero_title')}</h1>
-            <p className="s-motto" lang={mottoLang} dir={mottoLang === 'ur' ? 'rtl' : 'ltr'}>{s('hero_motto')}</p>
             <p className="lead">{s('hero_sub')}</p>
             <div className="s-cta">
               <Link href="/signup" className="btn gold lg">{s('hero_cta')}</Link>
