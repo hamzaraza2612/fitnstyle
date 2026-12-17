@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { accessState, fmtDate, rs } from '@fitnstyle/core';
 import { sb, supabaseConfigured } from '@/lib/supabase';
-import { Logo, Tape } from '@/components/ui';
+import { Field, Logo, Tape } from '@/components/ui';
 
 type Row = {
   id: string; name: string; phone: string; city: string; plan: string; trial_ends_at: string | null; paid_until: string | null;
@@ -19,13 +19,33 @@ export default function Admin() {
   const [plan, setPlan] = useState('pro');
   const [days, setDays] = useState('30');
   const [amount, setAmount] = useState('');
+  // Who is signed in: null = still checking, '' = nobody.
+  const [me, setMe] = useState<string | null>(null);
+  const [email, setEmail] = useState('');
+  const [pw, setPw] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const load = async () => {
     if (!supabaseConfigured()) { setErr('Supabase is not configured. The admin panel works once the app is connected.'); return; }
+    setErr('');
+    const { data: { session } } = await sb().auth.getSession();
+    const who = session?.user.email || '';
+    setMe(who);
+    if (!who) { setRows(null); return; }
     const { data, error } = await sb().rpc('admin_list_shops');
-    if (error) setErr(error.message.includes('Admins') ? 'This account is not an admin. On the server, run: ./scripts/make-admin.sh your@email (or ./scripts/reset-password.sh your@email --admin if you also forgot the password).' : error.message);
+    if (error) setErr(error.message.includes('Admins') ? `${who} is not an admin. Sign out and sign in with your admin account, or on the server run: ./scripts/make-admin.sh ${who}` : error.message);
     else setRows(data as Row[]);
   };
+  const signIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setErr('');
+    const { error } = await sb().auth.signInWithPassword({ email: email.trim(), password: pw });
+    setBusy(false);
+    if (error) { setErr('Wrong email or password. Forgot it? On the server run: ./scripts/reset-password.sh your@email --admin'); return; }
+    setPw('');
+    await load();
+  };
+  const signOut = async () => { await sb().auth.signOut(); setRows(null); setErr(''); setMe(''); };
   useEffect(() => { void load(); }, []);
 
   const list = useMemo(() => (rows || []).filter((r) => !q || `${r.name} ${r.owner_email} ${r.phone} ${r.city}`.toLowerCase().includes(q.toLowerCase())), [rows, q]);
@@ -51,10 +71,21 @@ export default function Admin() {
 
   return (
     <div className="admin">
-      <header className="admin-top"><Link href="/app" className="logo" aria-label="FitNStyle admin"><Logo /><span className="admin-tag">Admin</span></Link><Link href="/app" className="linkbtn">Back to app</Link></header>
+      <header className="admin-top"><Link href="/app" className="logo" aria-label="FitNStyle admin"><Logo /><span className="admin-tag">Admin</span></Link><span className="admin-who">{me && <><span className="sub">{me}</span><button className="linkbtn" onClick={signOut}>Sign out</button></>}<Link href="/app" className="linkbtn">Back to app</Link></span></header>
       <Tape />
       <main className="main">
         {err && <p className="banner bad">{err}</p>}
+        {me === '' && (
+          <form className="auth-card admin-login" onSubmit={signIn}>
+            <div className="auth-in">
+              <h1>Admin sign in</h1>
+              <p className="sub">Sign in with your admin account to see every shop.</p>
+              <Field label="Email" id="a-e"><input id="a-e" type="email" dir="ltr" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+              <Field label="Password" id="a-p"><input id="a-p" type="password" dir="ltr" autoComplete="current-password" required value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
+              <button className="btn primary block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+            </div>
+          </form>
+        )}
         {rows && (
           <>
             <div className="stats">

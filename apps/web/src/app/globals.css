@@ -765,3 +765,7 @@ h2 { font-family: var(--font-display); font-style: normal; font-weight: 700; fon
 /* On English pages the "اردو" button uses the phone's own Arabic-script font, so the large Urdu web font loads only for Urdu pages. */
 html[lang="en"] .langswitch button[lang="ur"] { font-family: "Noto Naskh Arabic", Tahoma, "Segoe UI", system-ui, sans-serif; font-weight: 600; font-size: 14px; line-height: 1.6; }
 .live-steps span { color: #6A6350; }
+.admin-who { display: inline-flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: flex-end; }
+.admin-login { max-width: 420px; margin: 40px auto; }
+.admin-login .field { margin-top: 14px; }
+.admin-login .btn { margin-top: 20px; }

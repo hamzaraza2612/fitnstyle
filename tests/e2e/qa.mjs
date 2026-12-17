@@ -208,7 +208,8 @@ await step('tracking page', async () => {
   await page.waitForSelector('.tsteps');
   const t = await page.locator('.auth-in').innerText();
   ok(t.includes('#1001') && t.includes('Kamran') && t.includes('Rs 6,100'), 'public QR tracking page shows status and balance');
-  ok(!t.includes('0300-7788990') && !t.includes('43'), 'tracking page hides phone and measurements');
+  const body = t.replace(SHOP1, ''); // the shop name carries a random stamp that can contain digits
+  ok(!t.includes('0300-7788990') && !/\b43\b/.test(body) && !/\b(chest|waist|collar)\b/i.test(body), 'tracking page hides phone and measurements');
   await shot(page, '04-tracking');
   await page.goto(`${BASE}/t/doesnotexist`);
   await page.waitForTimeout(1500);
@@ -389,6 +390,14 @@ await step('admin', async () => {
   await P.waitForTimeout(1200);
   ok((await P.locator(`tr:has-text("${SHOP2}")`).innerText()).includes('Paid'), 'admin activates a shop by hand');
   await shot(P, '07-admin');
+  // Opening /admin while signed out shows a sign-in form, not a "not an admin" error.
+  const fresh = await newPage();
+  await fresh.page.goto(`${BASE}/admin`); await fresh.page.waitForSelector('.admin-login');
+  ok(!(await fresh.page.locator('.banner.bad').count()), 'signed-out /admin shows the admin sign-in form');
+  await fresh.page.fill('#a-e', OWNER); await fresh.page.fill('#a-p', PW); await fresh.page.click('.admin-login button');
+  await fresh.page.waitForSelector('.atable');
+  ok((await fresh.page.locator('.admin-who').innerText()).includes(OWNER), 'admin signs in on /admin and sees the shops');
+  await fresh.ctx.close();
 });
 
 /* ===================================================================== 7. read-only after expiry */
