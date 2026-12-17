@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { StoreProvider, useStore } from '@/lib/store';
+import { usePlatform } from '@/lib/platform';
 import { LangSwitch, useLang } from '@/lib/lang';
 import { ConfirmHost, Icon, Logo, Tape, Toasts } from '@/components/ui';
 import { ModalHost } from '@/components/Modals';
@@ -21,7 +22,8 @@ const NAV: { href: string; key: I18nKey; icon: string; manager?: boolean }[] = [
 
 function Shell({ children }: { children: React.ReactNode }) {
   const st = useStore();
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const platform = usePlatform();
   const path = usePathname();
   const [more, setMore] = useState(false);
   const nav = NAV.filter((n) => !n.manager || st.canManage);
@@ -57,6 +59,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <div className="topbar-r"><LangSwitch className="dark" /><Link href="/app/settings" aria-label={t('nav_settings')}><Icon name="settings" /></Link></div>
         </header>
         <Tape className="mtape" />
+        {platform.announcement.on && (platform.announcement[lang] || platform.announcement.en) && <div className={`banner ${platform.announcement.tone === 'warn' ? 'bad' : 'notice'}`} role="status">{platform.announcement[lang] || platform.announcement.en}</div>}
         {st.demo && <div className="banner demo">{t('demo_banner')} <Link href="/signup">{t('demo_signup')}</Link></div>}
         {!st.demo && st.access.mode === 'trial' && st.canManage && st.access.daysLeft <= 5 && <div className="banner">{t('trial_left', { n: st.access.daysLeft })} <Link href="/app/billing">{t('choose_plan')}</Link></div>}
         {st.readOnly && <div className="banner bad">{t('expired_banner')} {st.canManage && <Link href="/app/billing">{t('renew')}</Link>}</div>}

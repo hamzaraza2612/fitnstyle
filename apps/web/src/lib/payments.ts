@@ -21,7 +21,10 @@ export async function createPending(req: Request, gateway: 'jazzcash' | 'easypai
   if (ue || !u.user) throw new HttpError(401, 'Session expired');
   const { data: m } = await admin.from('shop_members').select('role').eq('shop_id', body.shopId).eq('user_id', u.user.id).single();
   if (!m || !['owner', 'manager'].includes(m.role)) throw new HttpError(403, 'Only the owner or a manager can pay');
-  const amount = priceFor(body.plan, body.period);
+  // The owner sets prices in /admin → Settings; fall back to the built-in price list.
+  const { data: cfg } = await admin.rpc('get_platform_settings');
+  const dbPrice = Number((cfg as { plans?: Record<string, Record<string, number>> } | null)?.plans?.[body.plan]?.[body.period]);
+  const amount = Number.isFinite(dbPrice) && dbPrice > 0 ? dbPrice : priceFor(body.plan, body.period);
   const txnRef = 'FNS' + pkNow().stamp + crypto.randomBytes(2).toString('hex').toUpperCase();
   const { error } = await admin.from('subscription_payments').insert({
     shop_id: body.shopId, gateway, plan: body.plan, period: body.period, amount, status: 'pending', txn_ref: txnRef, created_by: u.user.id,

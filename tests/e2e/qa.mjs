@@ -381,22 +381,66 @@ await step('easypaisa', async () => {
 await step('admin', async () => {
   const me = (await rest('PATCH', `profiles?email=eq.${encodeURIComponent(OWNER)}`, { is_admin: true })).data;
   ok(me?.length === 1, 'admin flag can be set for the owner');
-  await P.goto(`${BASE}/admin`); await P.waitForSelector('.atable');
+  await P.goto(`${BASE}/admin`); await P.waitForSelector('.astats .stat');
+  ok((await P.locator('.astats').innerText()).includes('Paying now'), 'owner console opens on the overview');
+  await P.click('.atabs button:has-text("Shops")'); await P.waitForSelector('.atable');
   const t = await P.locator('.atable').innerText();
   ok(t.includes(SHOP1) && t.includes(SHOP2), 'admin sees every shop');
+  // One shop in full: customers with measurements, orders with balances, members.
+  await P.locator(`tr:has-text("${SHOP1}") button:has-text("Open")`).click();
+  await P.waitForSelector('.sheet .astats');
+  await P.click('.sheet .tabs button:has-text("Customers")');
+  await P.locator('.sheet tr:has-text("Kamran Akhtar") button:has-text("Measurements")').click();
+  ok((await P.locator('.sheet .ameas').first().innerText()).includes('43'), 'admin sees a customer and their measurements');
+  await P.click('.sheet .tabs button:has-text("Orders")');
+  ok((await P.locator('.sheet .atable').innerText()).includes('Kamran Akhtar'), 'admin sees the shop orders');
+  await P.click('.sheet .tabs button:has-text("Members")');
+  const mtxt = await P.locator('.sheet .atable').innerText();
+  ok(mtxt.includes(OWNER) && mtxt.includes(STAFF), 'admin sees the shop members');
+  await P.click('.sheet .tabs button:has-text("Details")');
+  await P.fill('#es-no', 'Called the owner, happy with the app'); await P.click('.sheet button:has-text("Save changes")');
+  await P.waitForSelector('.sheet .banner.ok');
+  ok(true, 'admin saves private notes on a shop');
+  await P.click('.sheet .x');
   await P.locator(`tr:has-text("${SHOP2}") button:has-text("Manage")`).click();
   await P.selectOption('.sheet select', 'starter'); await P.fill('.sheet input >> nth=0', '30'); await P.fill('.sheet input >> nth=1', '999');
   await P.click('.sheet-foot button:has-text("Save")');
   await P.waitForTimeout(1200);
   ok((await P.locator(`tr:has-text("${SHOP2}")`).innerText()).includes('Paid'), 'admin activates a shop by hand');
   await shot(P, '07-admin');
+  // Users: every account with its shops; block and unblock.
+  await P.click('.atabs button:has-text("Users")'); await P.waitForSelector('.atable');
+  const urow = P.locator(`tr:has-text("${STAFF}")`);
+  ok((await urow.innerText()).includes(SHOP1), 'admin sees every user with their shop and role');
+  await urow.locator('button:has-text("Block")').click(); await P.waitForSelector('.banner.ok');
+  const blocked = await fetch(`${BASE}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: ENV.ANON_KEY, 'content-type': 'application/json' }, body: JSON.stringify({ email: STAFF, password: PW }) });
+  ok(blocked.status >= 400, 'a blocked user cannot sign in');
+  await P.locator(`tr:has-text("${STAFF}") button:has-text("Unblock")`).click(); await P.waitForTimeout(800);
+  ok(!!(await tokenFor(STAFF)), 'an unblocked user can sign in again');
+  // Settings: a new price shows on the website at once; then put it back.
+  await P.click('.atabs button:has-text("Settings")'); await P.waitForSelector('[aria-label="Pro monthly price"]');
+  await P.fill('[aria-label="Pro monthly price"]', '2222'); await P.click('button:has-text("Save settings")'); await P.waitForSelector('.banner.ok');
+  const pub = await (await fetch(`${BASE}/rest/v1/rpc/get_platform_settings`, { method: 'POST', headers: { apikey: ENV.ANON_KEY, 'content-type': 'application/json' }, body: '{}' })).json();
+  ok(pub.plans.pro.monthly === 2222, 'owner changes a plan price in Settings');
+  const site = await newPage(); await site.page.goto(`${BASE}/#pricing`); await site.page.waitForSelector('.plan.hl');
+  const shown = await site.page.waitForFunction(() => document.querySelector('.plan.hl')?.textContent?.includes('2,222'), null, { timeout: 10000 }).then(() => true, () => false);
+  if (!shown) console.log('   pro card shows:', (await site.page.locator('.plan.hl').innerText()).replace(/\n/g, ' | '));
+  ok(shown, 'the website shows the new price');
+  await site.ctx.close();
+  await P.fill('[aria-label="Pro monthly price"]', '1999'); await P.click('button:has-text("Save settings")'); await P.waitForTimeout(800);
+  // Payments and the activity log.
+  await P.click('.atabs button:has-text("Payments")'); await P.waitForSelector('.atable');
+  ok((await P.locator('.atable').innerText()).includes(SHOP2), 'admin sees every subscription payment');
+  await P.click('.atabs button:has-text("Activity log")'); await P.waitForSelector('.atable');
+  const act = await P.locator('.atable').innerText();
+  ok(act.includes('Opened shop') && act.includes('Saved settings') && act.includes('Changed user'), 'every admin action is in the activity log');
   // Opening /admin while signed out shows a sign-in form, not a "not an admin" error.
   const fresh = await newPage();
   await fresh.page.goto(`${BASE}/admin`); await fresh.page.waitForSelector('.admin-login');
   ok(!(await fresh.page.locator('.banner.bad').count()), 'signed-out /admin shows the admin sign-in form');
   await fresh.page.fill('#a-e', OWNER); await fresh.page.fill('#a-p', PW); await fresh.page.click('.admin-login button');
-  await fresh.page.waitForSelector('.atable');
-  ok((await fresh.page.locator('.admin-who').innerText()).includes(OWNER), 'admin signs in on /admin and sees the shops');
+  await fresh.page.waitForSelector('.astats .stat');
+  ok((await fresh.page.locator('.admin-who').innerText()).includes(OWNER), 'admin signs in on /admin and sees the console');
   await fresh.ctx.close();
 });
 

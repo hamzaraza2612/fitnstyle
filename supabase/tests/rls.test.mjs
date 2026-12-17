@@ -6,12 +6,18 @@ import { fileURLToPath } from 'node:url';
 // Runs the migration on an in-memory Postgres (PGlite) with stub auth/storage schemas,
 // then checks tenant isolation, roles, read-only expiry, payments and limits.
 // Usage: npm run test:db
-const MIGRATION = process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), '../migrations/20261215000001_init.sql');
+const MIG_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '../migrations');
+const MIGRATIONS = process.argv[2] ? [process.argv[2]] : fs.readdirSync(MIG_DIR).filter((f) => f.endsWith('.sql')).sort().map((f) => path.join(MIG_DIR, f));
 const db = new PGlite();
 const stub = `
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema auth; create schema storage;
-create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
+create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}', created_at timestamptz default now(),
+  last_sign_in_at timestamptz, email_confirmed_at timestamptz, banned_until timestamptz, encrypted_password text, updated_at timestamptz);
+create schema extensions;
+create function extensions.gen_salt(text) returns text language sql as $$ select 'salt' $$;
+create function extensions.crypt(text, text) returns text language sql as $$ select 'hash:' || md5($1) $$;
+grant usage on schema extensions to anon, authenticated;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.uid', true), '')::uuid $$;
 create function auth.email() returns text language sql stable as $$ select email from auth.users where id = auth.uid() $$;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
@@ -24,7 +30,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 grant execute on all functions in schema auth to anon, authenticated;
 `;
 await db.exec(stub);
-await db.exec(fs.readFileSync(MIGRATION, 'utf8'));
+for (const m of MIGRATIONS) await db.exec(fs.readFileSync(m, 'utf8'));
 const A = '11111111-1111-1111-1111-111111111111', B = '22222222-2222-2222-2222-222222222222', S = '33333333-3333-3333-3333-333333333333';
 await db.exec(`insert into auth.users (id,email,raw_user_meta_data) values ('${A}','a@x.pk','{"full_name":"Ali"}'),('${B}','b@x.pk','{}'),('${S}','staff@x.pk','{}')`);
 const as = async (uid, sql, params = []) => {
@@ -94,3 +100,45 @@ await as(B, `select public.admin_update_shop('${shopA}','pro',365,false,19990)`)
 ok((await db.query(`select plan from shops where id='${shopA}'`)).rows[0].plan === 'pro', 'admin changes plan and records payment');
 const mem = await as(A, `select * from public.shop_members_list('${shopA}')`);
 ok(Array.isArray(mem) && mem.length === 2, 'members list with emails');
+
+// ---------------------------------------------------------------- owner console
+const sysq = async (sql, params = []) => { await db.exec('reset role'); return db.query(sql, params); };
+const ps = (await as(null, `select public.get_platform_settings() as s`))[0].s;
+ok(ps.plans.pro.monthly === 1999 && ps.trial_days === 14, 'anyone reads platform settings with defaults');
+ok((await as(A, `update platform_settings set data='{}'`)).error || (await sysq(`select data from platform_settings`)).rows[0].data, 'shop owner cannot change platform settings');
+ok((await as(A, `select public.admin_overview()`)).error, 'non-admin blocked from overview');
+const ov = (await as(B, `select public.admin_overview() as v`))[0].v;
+ok(ov.shops === 2 && ov.users === 3 && ov.orders >= 300 && Array.isArray(ov.signups) && ov.signups.length === 30, 'admin overview counts shops, users, orders and 30 days of signups');
+const det = (await as(B, `select public.admin_shop_detail('${shopA}') as d`))[0].d;
+ok(det.shop.name === 'Ali Tailors' && det.members.length === 2 && det.customers.find((c) => c.name === 'Ahmed')?.measurements.sk.chest === '42' && det.orders.some((o) => Number(o.total) === 5600 && Number(o.paid) === 2000), 'admin sees a shop in full: members, customers with measurements, orders with totals');
+await as(B, `select public.admin_edit_shop('${shopA}', '{"name":"Ali Tailors House","city":"Multan","notes":"Called on Monday","suspended":false}')`);
+const ed = (await sysq(`select name, city from shops where id='${shopA}'`)).rows[0];
+ok(ed.name === 'Ali Tailors House' && ed.city === 'Multan', 'admin edits shop details');
+ok(Array.isArray(await as(A, `select * from admin_shop_notes`)) && (await as(A, `select * from admin_shop_notes`)).length === 0, 'shop members cannot read admin notes');
+const us = await as(B, `select * from public.admin_list_users()`);
+ok(Array.isArray(us) && us.length === 3 && us.find((u) => u.email === 'a@x.pk').shops[0].role === 'owner', 'admin lists every user with their shops and roles');
+await as(B, `select public.admin_set_user('${S}', '{"banned":true,"is_admin":true}')`);
+const su = (await sysq(`select banned_until > now() as b, (select is_admin from profiles where id='${S}') as a from auth.users where id='${S}'`)).rows[0];
+ok(su.b === true && su.a === true, 'admin blocks a user and makes another admin');
+ok((await as(B, `select public.admin_set_user('${B}', '{"is_admin":false}')`)).error, 'admin cannot remove own admin access');
+await as(B, `select public.admin_set_password('${A}', 'NewPass-2026')`);
+ok((await sysq(`select encrypted_password from auth.users where id='${A}'`)).rows[0].encrypted_password.startsWith('hash:'), 'admin sets a new password');
+ok((await as(B, `select public.admin_set_password('${A}', 'short')`)).error, 'too-short password refused');
+const pay = await as(B, `select * from public.admin_list_payments()`);
+ok(Array.isArray(pay) && pay.length >= 1 && pay[0].shop_name === 'Ali Tailors House', 'admin lists every subscription payment');
+await db.exec(`reset role; insert into subscription_payments (shop_id,gateway,plan,period,amount,status,txn_ref) values ('${shopB}','jazzcash','starter','monthly',999,'pending','T-PEND-1')`);
+ok((await as(B, `select public.admin_confirm_payment('T-PEND-1') as ok`))[0].ok === true && (await sysq(`select plan, paid_until > now() as p from shops where id='${shopB}'`)).rows[0].p === true, 'admin confirms a stuck payment and the plan starts');
+const ns = (await as(B, `select public.admin_save_settings($1) as s`, [JSON.stringify({ trial_days: 30, signups_open: false, plans: { starter: { monthly: 1200, yearly: 12000, max_users: 2, max_orders: 5 } } })]))[0].s;
+ok(ns.plans.starter.monthly === 1200 && ns.plans.pro.monthly === 1999 && ns.trial_days === 30, 'admin saves settings; untouched plans keep defaults');
+ok((await as(A, `select public.create_shop('Closed','','','{}'::jsonb) as id`)).error?.includes('closed'), 'new shops blocked when signups are closed');
+await as(B, `select public.admin_save_settings($1)`, [JSON.stringify({ trial_days: 30, signups_open: true, plans: { starter: { monthly: 1200, yearly: 12000, max_users: 2, max_orders: 5 } } })]);
+const sh3 = (await as(A, `select public.create_shop('Third','','','{}'::jsonb) as id`))[0].id;
+ok((await sysq(`select round(extract(epoch from trial_ends_at - now())/86400) as d from shops where id='${sh3}'`)).rows[0].d == 30, 'trial length comes from the settings');
+await db.exec(`reset role; update shops set plan='starter' where id='${shopB}'`);
+for (let i = 0; i < 5; i++) await as(B, `insert into orders (shop_id,no,customer_id,items,delivery_date) values ('${shopB}',0,'${cB}','[]',current_date)`);
+const lim2 = await as(B, `insert into orders (shop_id,no,customer_id,items,delivery_date) values ('${shopB}',0,'${cB}','[]',current_date)`);
+ok(lim2.error?.includes('ORDER_LIMIT'), 'order limit comes from the settings');
+const log = await as(B, `select * from public.admin_list_audit()`);
+ok(Array.isArray(log) && ['view_shop', 'edit_shop', 'edit_user', 'set_password', 'confirm_payment', 'save_settings'].every((a) => log.some((l) => l.action === a)), 'every admin action is in the activity log');
+ok((await as(A, `select * from public.admin_list_audit()`)).error, 'non-admin cannot read the activity log');
+

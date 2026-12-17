@@ -1,0 +1,86 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { DEFAULT_PLATFORM, loadPlatform, setPlatformCache, type PlatformSettings } from '@/lib/platform';
+import { rpc } from './util';
+
+const PLAN_NAMES: Record<string, string> = { starter: 'Starter', pro: 'Pro', plus: 'Shop Plus' };
+
+/** Everything the owner can change for the whole platform. */
+export function Settings() {
+  const [s, setS] = useState<PlatformSettings | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { void loadPlatform(true).then((x) => setS(JSON.parse(JSON.stringify(x)))); }, []);
+  if (!s) return <p className="sub">Loading…</p>;
+
+  const num = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.round(Number(v)) || 0));
+  const setPlan = (k: string, f: string, v: string) => setS({ ...s, plans: { ...s.plans, [k]: { ...s.plans[k as 'pro'], [f]: f === 'monthly' || f === 'yearly' ? Number(v) || 0 : num(v) } } });
+  const save = async () => {
+    setBusy(true); setMsg(null);
+    try {
+      const saved = await rpc<PlatformSettings>('admin_save_settings', { p_data: s });
+      setPlatformCache({ ...DEFAULT_PLATFORM, ...saved });
+      setS(saved);
+      setMsg({ ok: true, t: 'Saved. The website, billing page and all shops use these settings now.' });
+    } catch (e) { setMsg({ ok: false, t: (e as Error).message }); }
+    setBusy(false);
+  };
+
+  return (
+    <div className="aform">
+      {msg && <p className={`banner ${msg.ok ? 'ok' : 'bad'}`}>{msg.t}</p>}
+
+      <section className="panel">
+        <div className="panel-head"><h2>Plans and prices</h2></div>
+        <div className="panel-body scroll">
+          <table className="atable slim">
+            <thead><tr><th>Plan</th><th>Monthly (Rs)</th><th>Yearly (Rs)</th><th>Users allowed</th><th>Orders a month</th></tr></thead>
+            <tbody>
+              {(['starter', 'pro', 'plus'] as const).map((k) => (
+                <tr key={k}>
+                  <td><b>{PLAN_NAMES[k]}</b></td>
+                  <td><input aria-label={`${PLAN_NAMES[k]} monthly price`} inputMode="numeric" value={s.plans[k].monthly} onChange={(e) => setPlan(k, 'monthly', e.target.value)} /></td>
+                  <td><input aria-label={`${PLAN_NAMES[k]} yearly price`} inputMode="numeric" value={s.plans[k].yearly} onChange={(e) => setPlan(k, 'yearly', e.target.value)} /></td>
+                  <td><input aria-label={`${PLAN_NAMES[k]} users`} inputMode="numeric" placeholder="Unlimited" value={s.plans[k].max_users ?? ''} onChange={(e) => setPlan(k, 'max_users', e.target.value)} /></td>
+                  <td><input aria-label={`${PLAN_NAMES[k]} orders`} inputMode="numeric" placeholder="Unlimited" value={s.plans[k].max_orders ?? ''} onChange={(e) => setPlan(k, 'max_orders', e.target.value)} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="hint">Leave users or orders empty for unlimited. New prices apply to the next payment; plans already paid for keep their dates. The feature lists on the plan cards stay as they are.</p>
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="panel-head"><h2>Trial and sign-ups</h2></div>
+        <div className="panel-body agrid">
+          <div className="field"><label htmlFor="st-td">Free trial length (days)</label><input id="st-td" inputMode="numeric" value={s.trial_days} onChange={(e) => setS({ ...s, trial_days: Number(e.target.value) || 0 })} /><span className="hint">For new shops. Existing trials keep their end date.</span></div>
+          <div className="field"><label htmlFor="st-tu">Users allowed during the trial</label><input id="st-tu" inputMode="numeric" value={s.trial_max_users} onChange={(e) => setS({ ...s, trial_max_users: Number(e.target.value) || 1 })} /></div>
+          <label className="check"><input type="checkbox" checked={s.signups_open} onChange={(e) => setS({ ...s, signups_open: e.target.checked })} /> New shops can sign up</label>
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="panel-head"><h2>Announcement to every shop</h2></div>
+        <div className="panel-body">
+          <label className="check"><input type="checkbox" checked={s.announcement.on} onChange={(e) => setS({ ...s, announcement: { ...s.announcement, on: e.target.checked } })} /> Show this message at the top of the app for all shops</label>
+          <div className="agrid">
+            <div className="field"><label htmlFor="st-ae">Message in English</label><textarea id="st-ae" rows={2} value={s.announcement.en} onChange={(e) => setS({ ...s, announcement: { ...s.announcement, en: e.target.value } })} /></div>
+            <div className="field"><label htmlFor="st-au">Message in Urdu</label><textarea id="st-au" rows={2} dir="rtl" lang="ur" value={s.announcement.ur} onChange={(e) => setS({ ...s, announcement: { ...s.announcement, ur: e.target.value } })} /></div>
+          </div>
+          <div className="field"><label htmlFor="st-at">Style</label><select id="st-at" value={s.announcement.tone} onChange={(e) => setS({ ...s, announcement: { ...s.announcement, tone: e.target.value as 'info' } })}><option value="info">Information (gold)</option><option value="warn">Warning (red)</option></select></div>
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="panel-head"><h2>Support</h2></div>
+        <div className="panel-body">
+          <div className="field"><label htmlFor="st-wa">Support WhatsApp number</label><input id="st-wa" dir="ltr" placeholder="923001234567" value={s.support_whatsapp} onChange={(e) => setS({ ...s, support_whatsapp: e.target.value })} /><span className="hint">Country code first, no + or spaces. Used for "Contact us on WhatsApp" on the website. Empty uses the number in the server settings.</span></div>
+        </div>
+      </section>
+
+      <p className="hint">Payment gateway accounts (JazzCash, Easypaisa) and the email server are secrets, so they stay in the server&apos;s .env file. See docs/DOCKER.md.</p>
+      <button className="btn primary" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save settings'}</button>
+    </div>
+  );
+}

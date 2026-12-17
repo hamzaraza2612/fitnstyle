@@ -5,6 +5,7 @@ import { STATUSES, translate } from '@fitnstyle/core';
 import { LangSwitch, useLang } from '@/lib/lang';
 import { SITE, type SiteKey } from '@/lib/site-i18n';
 import { supportWa } from '@/lib/supabase';
+import { usePlatform } from '@/lib/platform';
 import { PeriodToggle, PlanCards } from '@/components/PlanCards';
 import { Icon, Logo } from '@/components/ui';
 import { LiveDemo } from './LiveDemo';
@@ -39,6 +40,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   const s = useSite();
+  const wa = (usePlatform().support_whatsapp || '').replace(/\D/g, '') || supportWa();
   return (
     <footer className="s-foot">
       <div className="s-wrap s-foot-in">
@@ -47,7 +49,7 @@ export function SiteFooter() {
         <nav>
           <Link href="/privacy">{s('footer_privacy')}</Link>
           <Link href="/terms">{s('footer_terms')}</Link>
-          <a href={`https://wa.me/${supportWa()}`} target="_blank" rel="noopener noreferrer">{s('footer_contact')}</a>
+          <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">{s('footer_contact')}</a>
         </nav>
         <p className="s-copy">© {new Date().getFullYear()} FitNStyle · fitnstyle.fit · {s('footer_rights')}</p>
       </div>

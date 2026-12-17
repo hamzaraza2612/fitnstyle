@@ -30,4 +30,6 @@ if [ -n "${ADMIN_EMAIL:-}" ]; then
   echo "update public.profiles set is_admin = true where lower(email) = lower(:'email');" | "${PSQL[@]}" -v email="$ADMIN_EMAIL"
   echo "[migrate] admin flag set for ${ADMIN_EMAIL} (if that account exists)"
 fi
+# Tell PostgREST to pick up new tables and functions without a restart.
+"${PSQL[@]}" -c "notify pgrst, 'reload schema'" || true
 echo "[migrate] done"

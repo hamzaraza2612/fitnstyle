@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import type { Lang } from '@fitnstyle/core';
 import { Home } from '@/components/site/Site';
 import { SEO, homeJsonLd } from '@/lib/seo';
+import { serverPlanPrices } from '@/lib/platform-server';
 
 // The Urdu home page lives at /?lang=ur so search engines can index it; the English one at /.
 async function pageLang(): Promise<Lang> {
@@ -25,12 +26,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page() {
   const lang = await pageLang();
+  const prices = await serverPlanPrices();
   return (
     <>
       {/* The hero photo is the largest thing on screen: fetch it straight away, the right size for the screen. */}
       <link rel="preload" as="image" href="/media/hero-fitting-sm.webp" media="(max-width: 700px)" fetchPriority="high" />
       <link rel="preload" as="image" href={lang === 'ur' ? '/media/hero-fitting-rtl.webp' : '/media/hero-fitting.webp'} media="(min-width: 701px)" fetchPriority="high" />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd(lang)).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd(lang, prices)).replace(/</g, '\\u003c') }} />
       <Home />
     </>
   );

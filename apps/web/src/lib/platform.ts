@@ -1,0 +1,70 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { PLANS, TRIAL_DAYS, type Plan } from '@fitnstyle/core';
+import { sb, supabaseConfigured } from './supabase';
+
+/** Settings the owner controls from /admin → Settings. Stored in the database; these are the defaults. */
+export interface PlanSetting { monthly: number; yearly: number; max_users: number | null; max_orders: number | null }
+export interface PlatformSettings {
+  trial_days: number;
+  trial_max_users: number;
+  signups_open: boolean;
+  support_whatsapp: string;
+  announcement: { on: boolean; tone: 'info' | 'warn'; en: string; ur: string };
+  plans: Record<Plan['key'], PlanSetting>;
+}
+
+export const DEFAULT_PLATFORM: PlatformSettings = {
+  trial_days: TRIAL_DAYS,
+  trial_max_users: 5,
+  signups_open: true,
+  support_whatsapp: '',
+  announcement: { on: false, tone: 'info', en: '', ur: '' },
+  plans: Object.fromEntries(PLANS.map((p) => [p.key, { monthly: p.monthly, yearly: p.yearly, max_users: p.maxUsers, max_orders: p.maxOrdersPerMonth }])) as PlatformSettings['plans'],
+};
+
+/** The plan cards with the owner's prices and limits applied. */
+export function plansFrom(s: PlatformSettings): Plan[] {
+  return PLANS.map((p) => {
+    const o = s.plans[p.key];
+    return o ? { ...p, monthly: Number(o.monthly), yearly: Number(o.yearly), maxUsers: o.max_users, maxOrdersPerMonth: o.max_orders } : p;
+  });
+}
+
+let cache: PlatformSettings | null = null;
+let inflight: Promise<PlatformSettings> | null = null;
+const listeners = new Set<(s: PlatformSettings) => void>();
+
+export function loadPlatform(force = false): Promise<PlatformSettings> {
+  if (cache && !force) return Promise.resolve(cache);
+  if (inflight && !force) return inflight;
+  if (!supabaseConfigured()) return Promise.resolve((cache = DEFAULT_PLATFORM));
+  inflight = (async () => {
+    try {
+      const { data, error } = await sb().rpc('get_platform_settings');
+      cache = error || !data ? DEFAULT_PLATFORM : ({ ...DEFAULT_PLATFORM, ...(data as PlatformSettings) });
+    } catch {
+      cache = DEFAULT_PLATFORM;
+    }
+    inflight = null;
+    listeners.forEach((l) => l(cache!));
+    return cache;
+  })();
+  return inflight;
+}
+
+/** Saved settings put straight into the cache, so open pages update at once. */
+export function setPlatformCache(s: PlatformSettings) {
+  cache = s;
+  listeners.forEach((l) => l(s));
+}
+
+export function usePlatform(): PlatformSettings {
+  const [s, setS] = useState<PlatformSettings>(cache || DEFAULT_PLATFORM);
+  useEffect(() => {
+    listeners.add(setS);
+    void loadPlatform().then(setS);
+    return () => { listeners.delete(setS); };
+  }, []);
+  return s;
+}

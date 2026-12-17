@@ -6,6 +6,7 @@ import {
 } from '@fitnstyle/core';
 import { useStore } from '@/lib/store';
 import { LangSwitch, useLang } from '@/lib/lang';
+import { plansFrom, usePlatform } from '@/lib/platform';
 import { Field, Icon } from '@/components/ui';
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24) || 'g' + Date.now().toString(36);
@@ -139,8 +140,9 @@ function Staff() {
   const load = () => st.backend.members().then(setM).catch(() => {});
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { void load(); }, [st.backend]);
-  const plan = planOf(st.data.shop.plan);
-  const limit = st.data.shop.plan === 'trial' ? 5 : plan?.maxUsers ?? null;
+  const platform = usePlatform();
+  const plan = plansFrom(platform).find((x) => x.key === st.data.shop.plan) || planOf(st.data.shop.plan);
+  const limit = st.data.shop.plan === 'trial' ? platform.trial_max_users : plan?.maxUsers ?? null;
   const used = m.members.length + m.invites.length;
   const invite = async () => {
     if (!/^\S+@\S+\.\S+$/.test(email)) return st.toast(t('required'), true);

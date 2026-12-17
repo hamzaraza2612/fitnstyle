@@ -26,7 +26,7 @@ export const SEO: Record<Lang, { title: string; description: string; keywords: s
 };
 
 /** Structured data for Google: the organisation, the website, the app with its prices, and the FAQ. */
-export function homeJsonLd(lang: Lang) {
+export function homeJsonLd(lang: Lang, prices?: Record<string, { monthly: number }> | null) {
   const url = siteUrl();
   const s = SITE[lang];
   const pageUrl = lang === 'ur' ? `${url}/?lang=ur` : `${url}/`;
@@ -51,7 +51,7 @@ export function homeJsonLd(lang: Lang) {
         description: SEO[lang].description,
         image: `${url}/brand/og.jpg`,
         publisher: { '@id': `${url}/#org` },
-        offers: PLANS.map((p) => ({ '@type': 'Offer', name: `FitNStyle ${p.key}`, price: p.monthly, priceCurrency: 'PKR', url: `${url}/signup` })),
+        offers: PLANS.map((p) => ({ '@type': 'Offer', name: `FitNStyle ${p.key}`, price: Number(prices?.[p.key]?.monthly ?? p.monthly), priceCurrency: 'PKR', url: `${url}/signup` })),
       },
       { '@type': 'FAQPage', inLanguage: lang, mainEntity: qa },
     ],

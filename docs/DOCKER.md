@@ -83,6 +83,34 @@ Ab `https://fitnstyle.fit` khulega. Signup karke apni dukaan banayein, phir khud
 
 `https://fitnstyle.fit/admin` par saari dukaanen nazar aayengi.
 
+## Owner console (`/admin`)
+
+`https://fitnstyle.fit/admin` par admin account se login karein. Is mein yeh hisse hain:
+
+- **Overview:** dukaanen (paying, trial, expired, suspended), users, customers, orders, kamai, har mahine ki pakki aamdani (MRR), 30 din ke naye signups, aur haal ki payments.
+- **Shops:** har dukaan ka plan, status, users, customers, orders, aakhri order aur kamai. **Open** se poori tafseel khulti hai:
+  - members aur invites
+  - customers aur un ke naap
+  - orders: total, wusool shuda aur baqi raqam
+  - karigar, kharche aur subscription payments
+  - dukaan ki maloomat edit karna, trial ya paid ki tareekh badalna, suspend karna, aur apne private notes likhna
+
+  **Manage** se jaldi plan badal sakte hain ya din badha sakte hain.
+- **Users:** har account ki email, naam, dukaanen aur role, signup ki tareekh aur aakhri login. Wahin se password set karna, admin banana ya hatana, aur block ya unblock karna (block karne par user har jagah se logout ho jata hai).
+- **Payments:** saari JazzCash, Easypaisa aur manual payments. Pending payment ko **Mark paid** se pakka kar sakte hain, jab paisa aa chuka ho lekin gateway ka jawab na aaya ho.
+- **Settings:**
+  - plans ki monthly aur yearly qeemat
+  - har plan ke users aur orders ki had
+  - trial ke din aur trial mein users ki had
+  - naye signup band ya chalu
+  - saari dukaanon ke liye announcement (English aur Urdu)
+  - support WhatsApp number
+
+  Website, billing aur app foran naye settings istemal karte hain.
+- **Activity log:** admin ne kab kaun si dukaan kholi aur kya badla, sab ka record.
+
+Har table **Export CSV** se Excel mein download ho sakta hai.
+
 **Password bhool gaye?** Server par naya password set karein (`--admin` se account admin bhi ban jata hai):
 
 ```bash
