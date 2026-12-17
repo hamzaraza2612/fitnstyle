@@ -4,6 +4,7 @@ import { useStore } from '@/lib/store';
 import { useLang } from '@/lib/lang';
 import { Icon } from '@/components/ui';
 import { RangePicker, useRange } from '@/components/RangePicker';
+import { usePlatform } from '@/lib/platform';
 
 export default function KarigarPage() {
   const { data, open, canManage } = useStore();
@@ -12,6 +13,7 @@ export default function KarigarPage() {
   const label = r.date.toLocaleDateString(lang === 'ur' ? 'ur-PK' : 'en-GB', { month: 'long', year: 'numeric' });
   const G = data.shop.settings.garments;
   const js = useRange('week');
+  const wages = usePlatform().features.karigar_wages;
   const sheet = data.karigars.filter((k) => k.active).map((k) => {
     const w = karigarWages(k, data.orders, data.karigar_ledger, js.range);
     const done = data.orders.filter((o) => o.karigar_id === k.id && statusIndex(o.status) >= 3 && inRange(o.ready_at || o.delivery_date, js.range));
@@ -33,7 +35,8 @@ export default function KarigarPage() {
               <div className="m ltr-num">{k.phone}</div>
               <div className="kv"><span className="m">{t('in_hand')}</span><b>{t('pieces', { n: s.inHand })}</b></div>
               <div className="kv"><span className="m">{t('done_month')}</span><b>{t('pieces', { n: s.done })}</b></div>
-              {canManage && <>
+              {canManage && !wages && <div className="kv"><span className="m">{t('earns')}</span><b className="num">{rs(s.pay)}</b></div>}
+              {canManage && wages && <>
                 <div className="kv"><span className="m">{t('earned')}</span><b className="num">{rs(s.earned)}</b></div>
                 <div className="kv"><span className="m">{s.net < 0 ? t('advance_left') : t('net_due')}</span><b className={`num ${s.net > 0 ? 'due' : ''}`}>{rs(Math.abs(s.net))}</b></div>
               </>}
@@ -43,7 +46,7 @@ export default function KarigarPage() {
         }) : <div className="empty">{t('karigar_empty')}</div>}
       </div>
 
-      {canManage && data.karigars.length > 0 && (
+      {canManage && wages && data.karigars.length > 0 && (
         <section className="panel jobsheet print-target" id="jobsheet">
           <div className="panel-head">
             <div><h2>{t('job_sheet')}</h2><p className="sub">{t('job_sheet_sub')} · {fmtDate(js.range.start, lang)} – {fmtDate(js.range.end, lang)}</p></div>

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { collections, fmtDate, inRange, karigarWages, monthRange, orderDue, orderTotal, rs } from '@fitnstyle/core';
 import { RangePicker, useRange } from '@/components/RangePicker';
+import { usePlatform } from '@/lib/platform';
 import { useStore } from '@/lib/store';
 import { useLang } from '@/lib/lang';
 
@@ -10,6 +11,7 @@ export default function Reports() {
   const { lang, t } = useLang();
   const [off, setOff] = useState(0);
   const dr = useRange('today');
+  const F = usePlatform().features;
   if (!canManage) return <div className="empty">—</div>;
   const r = monthRange(off);
   const label = r.date.toLocaleDateString(lang === 'ur' ? 'ur-PK' : 'en-GB', { month: 'long', year: 'numeric' });
@@ -80,7 +82,7 @@ export default function Reports() {
         </section>
       </div>
 
-      <section className="panel drawer" id="drawer">
+      {F.cash_drawer && <section className="panel drawer" id="drawer">
         <div className="panel-head"><div><h2>{t('cash_drawer')}</h2><p className="sub">{t('cash_drawer_sub')}</p></div><RangePicker r={dr} /></div>
         <div className="panel-body">
           <div className="drawer-methods">
@@ -104,7 +106,7 @@ export default function Reports() {
             {sales.map((x) => <div key={x.id} className="row compact static"><span className="r-main"><strong>{t('sale_no', { n: x.no })}</strong><small>{fmtDate(x.sold_on, lang)} · {t(`m_${x.method}`)}</small></span><span className="r-amt num">{rs(x.total)}</span></div>)}
           </> : <div className="empty">{t('no_payments')}</div>}
         </div>
-      </section>
+      </section>}
     </>
   );
 }

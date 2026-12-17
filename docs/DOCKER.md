@@ -159,6 +159,8 @@ docker compose up -d --build web
 - **Customer ko order email**: neeche wala SMTP bhar dein, phir dukaan Settings → "Email customers" on kare.
 - **Free plan**: Owner console → Settings → Free plan (30 customers / 30 orders, aap badal sakte hain ya band kar sakte hain).
 - **Offline**: app ek dafa internet par khulne ke baad us device par bina internet ke bhi khulti hai; naye customer, order, payment, status, kharcha aur karigar advance save hote hain aur internet aate hi server par chale jate hain. Delete, settings, stock aur backup ke liye internet chahiye.
+- **Features on/off**: Owner console → Settings → Features. 17 switches (scan, barcode, 58 mm, A4, family, history, rush, cash drawer, karigar wages/logins, stock, branches, offline, PIN login, emails, import, backup). Band karne par woh hissa har dukaan se chhup jata hai; stock, karigar invite, restore, PIN login aur emails server bhi rok deta hai.
+- **Slip scan**: Dashboard ya Orders par "Scan slip" → phone ka camera barcode ya QR padh kar order khol deta hai. Camera sirf HTTPS par chalta hai. USB scanner bhi: Orders ke search mein scan karein, order khud khul jata hai.
 - **Karigar login**: Karigar page → karigar kholein → "Login for this karigar" mein us ki email → woh usi email se signup kare.
 
 ## Email (signup confirm, password reset)

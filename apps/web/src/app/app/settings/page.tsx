@@ -21,6 +21,7 @@ export default function Settings() {
   const [shop, setShop] = useState({ name: s.name, phone: s.phone, address: s.address, city: s.city, slip_note: s.slip_note });
   const [set, setSet] = useState<ShopSettings>(() => JSON.parse(JSON.stringify(s.settings)));
   const dis = !canManage;
+  const F = usePlatform().features;
 
   const saveAll = () => st.saveShop({ ...shop, name: shop.name.trim() || s.name, settings: set });
 
@@ -46,25 +47,27 @@ export default function Settings() {
           <div className="section-label">{t('slip_options')}</div>
           <label className="check"><input type="checkbox" disabled={dis} checked={set.slipShowQr} onChange={(e) => setSet({ ...set, slipShowQr: e.target.checked })} /> {t('slip_qr')}</label>
           <label className="check"><input type="checkbox" disabled={dis} checked={set.slipKarigarCopy} onChange={(e) => setSet({ ...set, slipKarigarCopy: e.target.checked })} /> {t('slip_karigar')}</label>
-          <label className="check"><input type="checkbox" disabled={dis} checked={set.slipBarcode !== false} onChange={(e) => setSet({ ...set, slipBarcode: e.target.checked })} /> {t('slip_barcode')}</label>
+          {F.barcode && <label className="check"><input type="checkbox" disabled={dis} checked={set.slipBarcode !== false} onChange={(e) => setSet({ ...set, slipBarcode: e.target.checked })} /> {t('slip_barcode')}</label>}
           <div className="f2 setrow">
-            <Field label={t('slip_size')} id="s-ss">
+            {F.slip_58 && <Field label={t('slip_size')} id="s-ss">
               <select id="s-ss" disabled={dis} value={set.slipSize || '80'} onChange={(e) => setSet({ ...set, slipSize: e.target.value as '80' | '58' })}>
                 <option value="80">{t('slip_80')}</option><option value="58">{t('slip_58')}</option>
               </select>
-            </Field>
+            </Field>}
             <Field label={t('unit_setting')}><span className={dis ? 'dim' : ''}><UnitSwitch unit={set.unit || 'in'} onChange={(u) => !dis && setSet({ ...set, unit: u })} /></span></Field>
           </div>
-          <label className="check"><input type="checkbox" disabled={dis} checked={!!set.emailNotify} onChange={(e) => setSet({ ...set, emailNotify: e.target.checked })} /> {t('email_notify')}</label>
-          <p className="hint">{t('email_notify_hint')}</p>
+          {F.order_email && <>
+            <label className="check"><input type="checkbox" disabled={dis} checked={!!set.emailNotify} onChange={(e) => setSet({ ...set, emailNotify: e.target.checked })} /> {t('email_notify')}</label>
+            <p className="hint">{t('email_notify_hint')}</p>
+          </>}
         </div></section>
 
         {canManage && <Garments set={set} setSet={setSet} onSave={saveAll} />}
         {canManage && <WaEditor wa={set.wa} onChange={(wa) => setSet({ ...set, wa })} onSave={saveAll} />}
         <Staff />
         {canManage && <Export />}
-        {canManage && <BackupPanel />}
-        {canManage && <ImportPanel />}
+        {canManage && F.backup_restore && <BackupPanel />}
+        {canManage && F.import && <ImportPanel />}
         {st.demo && (
           <section className="panel"><div className="panel-head"><h2>Demo</h2></div><div className="panel-body">
             <button className="btn" onClick={() => st.ask(t('confirm_delete'), t('demo_reset'), st.resetDemo)}>{t('demo_reset')}</button>

@@ -8,6 +8,7 @@ import {
 import { newCustomer, useStore } from '@/lib/store';
 import { useLang } from '@/lib/lang';
 import { publicOrigin } from '@/lib/supabase';
+import { usePlatform } from '@/lib/platform';
 import { Field, Icon, Sheet, StatusPill, Tape } from './ui';
 import { SlipModal } from './Slips';
 
@@ -31,6 +32,7 @@ function OrderDetail({ id }: { id: string }) {
   const { data, close, open, ask, canManage, demo, role } = st;
   const { lang, t } = useLang();
   const isKarigar = role === 'karigar';
+  const F = usePlatform().features;
   const unit = data.shop.settings.unit || 'in';
   const o = data.orders.find((x) => x.id === id);
   const [amt, setAmt] = useState<string>('');
@@ -61,14 +63,14 @@ function OrderDetail({ id }: { id: string }) {
   return (
     <Sheet wide onClose={close} kicker={<span className="num">
       {o.pending ? <span className="pill warn">{t('pending_order')}</span> : t('order_no', { n: o.no })} · {t('booking')} {fmtDate(o.booking_date, lang, true)}
-      {o.urgent && <span className="pill rush"><Icon name="bolt" />{t('rush')}</span>}
+      {F.rush && o.urgent && <span className="pill rush"><Icon name="bolt" />{t('rush')}</span>}
     </span>}
       title={<button className="linklike" onClick={() => open({ kind: 'customer', id: c.id })}>{c.name}</button>}
       foot={<>
         {canManage && <button className="btn danger push-end" onClick={() => ask(t('confirm_delete'), t('yes_delete'), () => st.deleteOrder(o.id))}>{t('delete')}</button>}
         <button className="btn" onClick={() => open({ kind: 'measureSlip', customerId: c.id })}><Icon name="ruler" />{t('measure_slip')}</button>
         {!isKarigar && <>
-          <button className="btn" onClick={() => open({ kind: 'invoice', orderId: o.id })}><Icon name="print" />{t('invoice_a4')}</button>
+          {F.invoice_a4 && <button className="btn" onClick={() => open({ kind: 'invoice', orderId: o.id })}><Icon name="print" />{t('invoice_a4')}</button>}
           <button className="btn" onClick={() => open({ kind: 'slip', orderId: o.id })}><Icon name="print" />{t('receipt_slip')}</button>
           <a className="btn wa" target="_blank" rel="noopener noreferrer" href={wa}><Icon name="wa" />{t('whatsapp')}</a>
         </>}
@@ -144,7 +146,7 @@ function OrderDetail({ id }: { id: string }) {
               {data.karigars.filter((k) => k.active || k.id === o.karigar_id).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
             </select>
           </Field>
-          <label className="check"><input type="checkbox" checked={!!o.urgent} onChange={(e) => st.updateOrder(o.id, { urgent: e.target.checked })} /> <Icon name="bolt" />{t('rush_order')}</label>
+          {F.rush && <label className="check"><input type="checkbox" checked={!!o.urgent} onChange={(e) => st.updateOrder(o.id, { urgent: e.target.checked })} /> <Icon name="bolt" />{t('rush_order')}</label>}
           <button className="btn sm" onClick={copyTrack}><Icon name="link" />{t('share_track')}</button>
           </>}
         </div>
@@ -186,6 +188,7 @@ function OrderForm({ customerId }: { customerId?: string }) {
   const [karigar, setKarigar] = useState('');
   const [notes, setNotes] = useState('');
   const [urgent, setUrgent] = useState(false);
+  const F = usePlatform().features;
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -249,7 +252,7 @@ function OrderForm({ customerId }: { customerId?: string }) {
                   {G.map((x) => <option key={x.key} value={x.key}>{x[lang]}</option>)}
                 </select>
               </Field>
-              {c && (c.family || []).length > 0 && (
+              {F.family && c && (c.family || []).length > 0 && (
                 <Field label={t('for_member')}>
                   <select value={it.member} onChange={(e) => upd(i, { member: e.target.value })}>
                     <option value="">{c.name}</option>
@@ -297,7 +300,7 @@ function OrderForm({ customerId }: { customerId?: string }) {
         </Field>
       </div>
       <Field label={t('notes')} id="of-n"><input id="of-n" value={notes} placeholder={t('note_ph')} onChange={(e) => setNotes(e.target.value)} /></Field>
-      <label className="check rushcheck"><input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} /> <Icon name="bolt" /><b>{t('rush_order')}</b> <small className="muted">{t('rush_hint')}</small></label>
+      {F.rush && <label className="check rushcheck"><input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} /> <Icon name="bolt" /><b>{t('rush_order')}</b> <small className="muted">{t('rush_hint')}</small></label>}
     </Sheet>
   );
 }
@@ -326,6 +329,7 @@ function CustomerForm({ id, returnToOrder }: { id: string | null; returnToOrder?
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [adding, setAdding] = useState<{ name: string; relation: string } | null>(null);
   const [showLog, setShowLog] = useState(false);
+  const F = usePlatform().features;
   const mine = member ? c.family?.find((m) => m.id === member)?.measurements || {} : c.measurements;
   const holder = { measurements: mine };
   const G = data.shop.settings.garments.filter((g) => g.active || hasMeasurements(holder, g.key));
@@ -388,6 +392,7 @@ function CustomerForm({ id, returnToOrder }: { id: string | null; returnToOrder?
         <Field label={t('notes')} id="cf-no"><input id="cf-no" value={c.notes} placeholder={t('cust_notes_ph')} onChange={(e) => setC({ ...c, notes: e.target.value })} /></Field>
       </div>
 
+      {F.family && <>
       <div className="section-label">{t('family')}</div>
       <div className="family" role="tablist" aria-label={t('family')}>
         <button role="tab" aria-selected={member === ''} className={member === '' ? 'on' : ''} onClick={() => setMember('')}>{c.name || t('family_self')} <small>{t('family_self')}</small></button>
@@ -409,6 +414,7 @@ function CustomerForm({ id, returnToOrder }: { id: string | null; returnToOrder?
           <div className="btns-end"><button className="btn sm" onClick={() => setAdding(null)}>{t('cancel')}</button><button className="btn primary sm" onClick={addMember}>{t('add')}</button></div>
         </div>
       )}
+      </>}
 
       <div className="section-label row-between">
         <span>{t('measurements_for', { name: who, u: t(`unit_${unit}`) })}</span>
@@ -433,7 +439,7 @@ function CustomerForm({ id, returnToOrder }: { id: string | null; returnToOrder?
           ))}
         </div>
       ))}
-      {id && (
+      {id && F.measure_history && (
         <div className="mhist">
           <button className="linkbtn small" aria-expanded={showLog} onClick={() => setShowLog(!showLog)}>
             <Icon name="clock" />{t('measure_history')} ({log.length})
@@ -481,6 +487,7 @@ function KarigarForm({ id }: { id: string | null }) {
     : { id: uid(), name: '', phone: '', active: true, skill: 'stitching', wage_type: 'piece', salary: 0, rates: Object.fromEntries(G.map((g) => [g.key, Math.round(g.rate * 0.25)])) });
   const [entry, setEntry] = useState<{ kind: 'advance' | 'payout'; amount: string; note: string } | null>(null);
   const [loginEmail, setLoginEmail] = useState('');
+  const F = usePlatform().features;
   const current = id ? data.orders.filter((o) => o.karigar_id === id && o.status !== 'delivered') : [];
   const month = monthRange(0);
   const w = ex ? karigarWages(k, data.orders, data.karigar_ledger, month) : null;
@@ -538,7 +545,7 @@ function KarigarForm({ id }: { id: string | null }) {
             </>
           )}
           <label className="check"><input type="checkbox" checked={k.active} onChange={(e) => setK({ ...k, active: e.target.checked })} /> {t('active')}</label>
-          {ex && canManage && (
+          {ex && canManage && F.karigar_login && (
             <div className="karlogin">
               <div className="section-label">{t('karigar_login')} {ex.user_id && <span className="pill ok">{t('karigar_linked')}</span>}</div>
               <p className="hint">{t('karigar_login_hint')}</p>
@@ -551,7 +558,7 @@ function KarigarForm({ id }: { id: string | null }) {
         </div>
         {ex && w && (
           <div>
-            <div className="money">
+            {F.karigar_wages && <div className="money">
               <div className="ln"><span>{t('earned')} · {fmtMonth(month.start, lang)}</span><b className="num">{rs(w.earned)}</b></div>
               {k.wage_type !== 'monthly' && <div className="ln sub"><span>{t('done_month')}</span><span className="num">{w.done}</span></div>}
               <div className="ln"><span>{t('advances')}</span><span className="num">- {rs(w.advances)}</span></div>
@@ -573,7 +580,7 @@ function KarigarForm({ id }: { id: string | null }) {
                 <div key={e.id}><span>{fmtDate(e.on_date, lang)} · {t(`kind_${e.kind}`)}{e.note ? ` · ${e.note}` : ''}</span><span className="num">{rs(e.amount)}
                   {canManage && <button className="x tiny" aria-label={t('delete')} onClick={() => ask(t('confirm_delete'), t('yes_delete'), () => st.deleteLedger(e.id))}><Icon name="close" /></button>}</span></div>
               ))}</div>}
-            </div>
+            </div>}
             <div className="section-label">{t('current_orders')}</div>
             <div className="panel"><div className="list">
               {current.length ? current.map((o) => (

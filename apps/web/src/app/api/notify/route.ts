@@ -4,6 +4,8 @@ import nodemailer from 'nodemailer';
 import { garmentOf, orderDue, orderTotal, rs, trackUrl, type Order, type Payment, type Shop } from '@fitnstyle/core';
 import { serverPublicConfig } from '@/lib/supabase';
 
+import { serverFeature } from '@/lib/platform-server';
+
 export const dynamic = 'force-dynamic';
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -14,6 +16,7 @@ const sent = new Map<string, number>();
  * The caller's own sign-in is used to read the order, so a user can only email about orders of their own shop.
  */
 export async function POST(req: Request) {
+  if (!(await serverFeature('order_email'))) return NextResponse.json({ error: 'FEATURE_OFF' }, { status: 403 });
   const host = process.env.SMTP_HOST, from = process.env.SMTP_ADMIN_EMAIL;
   if (!host || !from) return NextResponse.json({ ok: false, reason: 'smtp_not_set' }, { status: 200 });
   const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');

@@ -9,6 +9,7 @@ import {
 import { useStore } from '@/lib/store';
 import { useLang } from '@/lib/lang';
 import { publicOrigin } from '@/lib/supabase';
+import { usePlatform } from '@/lib/platform';
 import { Icon, Sheet } from './ui';
 
 /** Vector QR with a white quiet zone, so it stays sharp and scannable on thermal printers. */
@@ -56,17 +57,19 @@ export function ReceiptSlip({ o }: { o: Order }) {
   const G = s.settings.garments;
   const groups = [...new Map(o.items.map((i) => [`${i.member || ''}|${i.garment}`, { member: i.member || '', garment: i.garment }])).values()];
   const unitName = t(`unit_${s.settings.unit || 'in'}`);
-  const code = String(o.no || '');
+  const F = usePlatform().features;
+  const code = F.barcode && s.settings.slipBarcode !== false ? String(o.no || '') : '';
+  const size = F.slip_58 ? s.settings.slipSize || '80' : '80';
   if (!c) return null;
   return (
-    <div className={`slip w${s.settings.slipSize || '80'}`}>
+    <div className={`slip w${size}`}>
       <h3 className="slip-shop">{s.name}</h3>
       <div className="c muted">{[s.address, s.city].filter(Boolean).join(', ')}<br />{s.phone}</div>
       <hr />
       <div className="c muted">{t('slip_order_number')}</div>
       <div className="ono">#{o.no || '…'}</div>
       {o.urgent && <div className="rushmark">{t('rush_order')}</div>}
-      {s.settings.slipBarcode !== false && code && <div className="c"><Barcode text={code} /></div>}
+      {code && <div className="c"><Barcode text={code} /></div>}
       <hr />
       <table><tbody>
         <tr><td>{t('booking')}</td><td className="r">{fmtDate(o.booking_date, lang, true)}</td></tr>
@@ -100,7 +103,7 @@ export function ReceiptSlip({ o }: { o: Order }) {
             <tr><td><b>#{o.no || '…'}</b> {c.name}{o.urgent && <b className="rushmark inline"> · {t('rush')}</b>}</td><td className="r"><b>{fmtDate(o.delivery_date, lang)}</b></td></tr>
             {k && <tr><td colSpan={2} className="muted">{t('karigar')}: {k.name}</td></tr>}
           </tbody></table>
-          {s.settings.slipBarcode !== false && code && <div className="c"><Barcode text={code} height={30} /></div>}
+          {code && <div className="c"><Barcode text={code} height={30} /></div>}
           {groups.map(({ member, garment: g }) => {
             const its = o.items.filter((i) => i.garment === g && (i.member || '') === member);
             return (
@@ -126,8 +129,9 @@ export function MeasureSlip({ c }: { c: Customer }) {
   const people = [{ id: '', name: c.name, m: c.measurements }, ...(c.family || []).map((f) => ({ id: f.id, name: f.name, m: f.measurements }))];
   const unitName = t(`unit_${s.settings.unit || 'in'}`);
   const any = people.some((p) => s.settings.garments.some((g) => hasMeasurements({ measurements: p.m }, g.key)));
+  const F = usePlatform().features;
   return (
-    <div className={`slip w${s.settings.slipSize || '80'}`}>
+    <div className={`slip w${F.slip_58 ? s.settings.slipSize || '80' : '80'}`}>
       <h3 className="slip-shop">{s.name}</h3>
       <div className="c muted">{s.address}<br />{s.phone}</div>
       <hr />
@@ -157,6 +161,7 @@ export function InvoiceA4({ o }: { o: Order }) {
   const c = data.customers.find((x) => x.id === o.customer_id);
   const G = s.settings.garments;
   const pays = data.payments.filter((p) => p.order_id === o.id).sort((a, b) => a.paid_on.localeCompare(b.paid_on));
+  const F = usePlatform().features;
   if (!c) return null;
   return (
     <div className="invoice">
@@ -170,7 +175,7 @@ export function InvoiceA4({ o }: { o: Order }) {
             <tr><td>{t('booking')}</td><td>{fmtDate(o.booking_date, lang, true)}</td></tr>
             <tr><td>{t('delivery')}</td><td>{fmtDate(o.delivery_date, lang, true)}</td></tr>
           </tbody></table>
-          {o.no > 0 && s.settings.slipBarcode !== false && <Barcode text={String(o.no)} height={34} />}
+          {o.no > 0 && F.barcode && s.settings.slipBarcode !== false && <Barcode text={String(o.no)} height={34} />}
         </div>
       </header>
       <section className="inv-to"><small>{t('invoice_to')}</small><b>{c.name}</b><span className="ltr">{c.phone}</span>{c.address && <span>{c.address}</span>}</section>

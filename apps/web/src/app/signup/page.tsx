@@ -7,6 +7,7 @@ import { sb, supabaseConfigured, siteUrl } from '@/lib/supabase';
 import { AuthCard } from '@/components/AuthCard';
 import { Field } from '@/components/ui';
 import { AuthTabs, PhoneForm } from '@/components/PhoneAuth';
+import { useFeature } from '@/lib/platform';
 
 export default function Signup() {
   const { t } = useLang();
@@ -18,7 +19,9 @@ export default function Signup() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const ok = supabaseConfigured();
-  const [mode, setMode] = useState<'email' | 'phone'>('phone');
+  const phoneOn = useFeature('phone_login');
+  const [pick, setMode] = useState<'email' | 'phone'>('phone');
+  const mode = phoneOn ? pick : 'email';
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,7 +41,7 @@ export default function Signup() {
   return (
     <AuthCard title={t('signup_title')} foot={<Link href="/demo">{t('demo_try')}</Link>}>
       {!ok && <p className="banner">{t('not_configured')}</p>}
-      {!sent && <AuthTabs mode={mode} setMode={setMode} />}
+      {!sent && phoneOn && <AuthTabs mode={mode} setMode={setMode} />}
       {sent ? <p className="banner ok">{t('check_email')}</p> : mode === 'phone' ? <PhoneForm signup disabled={!ok} onDone={() => router.replace('/setup')} /> : (
         <form onSubmit={submit}>
           <Field label={t('your_name')} id="s-n"><input id="s-n" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} /></Field>

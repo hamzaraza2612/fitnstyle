@@ -4,6 +4,8 @@ import { normalizePk, phoneEmail, validPin } from '@/lib/phone';
 import { pinPassword } from '@/lib/pin-server';
 import { blocked, fail, hit, clear } from '@/lib/ratelimit';
 
+import { serverFeature } from '@/lib/platform-server';
+
 export const dynamic = 'force-dynamic';
 
 /**
@@ -11,6 +13,7 @@ export const dynamic = 'force-dynamic';
  * 5 wrong PINs lock that number for 15 minutes, and one address can try 30 times an hour.
  */
 export async function POST(req: Request) {
+  if (!(await serverFeature('phone_login'))) return NextResponse.json({ error: 'FEATURE_OFF' }, { status: 403 });
   const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
   const b = (await req.json().catch(() => ({}))) as { phone?: string; pin?: string };
   const p = normalizePk(b.phone || '');

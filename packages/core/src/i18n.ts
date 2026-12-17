@@ -276,6 +276,16 @@ const en = {
   plan_yours: 'Your plan',
   free_limits: '{c} customers and {o} orders a month',
   advance_left: 'Advance still to work off',
+  scan_btn: 'Scan slip',
+  scan_kicker: 'Camera',
+  scan_title: 'Scan a slip',
+  scan_hint: 'Point the camera at the barcode or QR code on the slip. The order opens by itself.',
+  scan_type: 'Or type the order number',
+  scan_open: 'Open',
+  scan_not_found: 'No order found for {c}',
+  scan_no_camera: 'The camera could not be opened on this device. Type the order number below.',
+  scan_denied: 'Camera permission was refused. Allow the camera for this site in the browser settings, or type the order number.',
+  feature_off: 'This feature is turned off for now.',
 } as const;
 
 export type I18nKey = keyof typeof en;
@@ -556,6 +566,16 @@ const ur: Record<I18nKey, string> = {
   plan_yours: 'آپ کا پلان',
   free_limits: '{c} کسٹمر اور مہینے کے {o} آرڈر',
   advance_left: 'ایڈوانس جو ابھی کٹنا ہے',
+  scan_btn: 'سلپ اسکین',
+  scan_kicker: 'کیمرہ',
+  scan_title: 'سلپ اسکین کریں',
+  scan_hint: 'کیمرہ سلپ کے بارکوڈ یا QR کوڈ کی طرف کریں۔ آرڈر خود کھل جائے گا۔',
+  scan_type: 'یا آرڈر نمبر لکھیں',
+  scan_open: 'کھولیں',
+  scan_not_found: '{c} کا کوئی آرڈر نہیں ملا',
+  scan_no_camera: 'اس ڈیوائس پر کیمرہ نہیں کھل سکا۔ نیچے آرڈر نمبر لکھیں۔',
+  scan_denied: 'کیمرے کی اجازت نہیں ملی۔ براؤزر کی سیٹنگ میں اس سائٹ کو کیمرہ کی اجازت دیں، یا آرڈر نمبر لکھیں۔',
+  feature_off: 'یہ سہولت فی الحال بند ہے۔',
 };
 
 export const DICT: Record<Lang, Record<I18nKey, string>> = { en, ur };

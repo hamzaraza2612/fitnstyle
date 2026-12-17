@@ -6,11 +6,19 @@ import { useStore } from '@/lib/store';
 import { useLang } from '@/lib/lang';
 import { sb } from '@/lib/supabase';
 import { Icon } from '@/components/ui';
+import { useFeature } from '@/lib/platform';
 
 type B = { id: string; name: string; city: string; role: string; orders_month: number; open_orders: number; late: number; collected_month: number; due: number; sales_month: number };
 
 /** Every shop the signed-in owner or manager runs, side by side. */
 export default function Branches() {
+  const on = useFeature('branches');
+  const { t } = useLang();
+  if (!on) return <div className="empty">{t('feature_off')}</div>;
+  return <BranchesPage />;
+}
+
+function BranchesPage() {
   const st = useStore();
   const { data, demo } = st;
   const { t } = useLang();

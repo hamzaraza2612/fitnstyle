@@ -14,7 +14,17 @@ export interface PlatformSettings {
   plans: Record<Plan['key'], PlanSetting>;
   /** Free forever, with small limits, for shops that have not paid. */
   free_plan: { on: boolean; max_customers: number; max_orders: number };
+  /** Owner console switches for every shop. */
+  features: Features;
 }
+
+export const FEATURE_KEYS = [
+  'barcode', 'scan', 'family', 'measure_history', 'rush', 'invoice_a4', 'slip_58', 'cash_drawer', 'karigar_wages',
+  'karigar_login', 'stock', 'branches', 'offline', 'phone_login', 'order_email', 'import', 'backup_restore',
+] as const;
+export type FeatureKey = (typeof FEATURE_KEYS)[number];
+export type Features = Record<FeatureKey, boolean>;
+export const ALL_ON = Object.fromEntries(FEATURE_KEYS.map((k) => [k, true])) as Features;
 
 export const DEFAULT_PLATFORM: PlatformSettings = {
   trial_days: TRIAL_DAYS,
@@ -23,6 +33,7 @@ export const DEFAULT_PLATFORM: PlatformSettings = {
   support_whatsapp: '',
   announcement: { on: false, tone: 'info', en: '', ur: '' },
   free_plan: { on: true, max_customers: 30, max_orders: 30 },
+  features: ALL_ON,
   plans: Object.fromEntries(PLANS.map((p) => [p.key, { monthly: p.monthly, yearly: p.yearly, max_users: p.maxUsers, max_orders: p.maxOrdersPerMonth }])) as PlatformSettings['plans'],
 };
 
@@ -46,7 +57,7 @@ export function loadPlatform(force = false): Promise<PlatformSettings> {
     try {
       const { data, error } = await sb().rpc('get_platform_settings');
       const d = data as PlatformSettings | null;
-      cache = error || !d ? DEFAULT_PLATFORM : { ...DEFAULT_PLATFORM, ...d, free_plan: { ...DEFAULT_PLATFORM.free_plan, ...(d.free_plan || {}) } };
+      cache = error || !d ? DEFAULT_PLATFORM : { ...DEFAULT_PLATFORM, ...d, free_plan: { ...DEFAULT_PLATFORM.free_plan, ...(d.free_plan || {}) }, features: { ...ALL_ON, ...(d.features || {}) } };
     } catch {
       cache = DEFAULT_PLATFORM;
     }
@@ -71,4 +82,9 @@ export function usePlatform(): PlatformSettings {
     return () => { listeners.delete(setS); };
   }, []);
   return s;
+}
+
+/** Is this feature switched on in the Owner console? (Everything is on until the owner turns it off.) */
+export function useFeature(k: FeatureKey): boolean {
+  return usePlatform().features?.[k] !== false;
 }

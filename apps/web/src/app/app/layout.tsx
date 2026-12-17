@@ -9,16 +9,16 @@ import { ConfirmHost, Icon, Logo, Tape, Toasts } from '@/components/ui';
 import { ModalHost } from '@/components/Modals';
 import type { I18nKey } from '@fitnstyle/core';
 
-const NAV: { href: string; key: I18nKey; icon: string; manager?: boolean; noKarigar?: boolean; karigarOnly?: boolean }[] = [
+const NAV: { href: string; key: I18nKey; icon: string; manager?: boolean; noKarigar?: boolean; karigarOnly?: boolean; feature?: 'stock' | 'branches' }[] = [
   { href: '/app', key: 'nav_dashboard', icon: 'dashboard', noKarigar: true },
   { href: '/app/my-work', key: 'my_work', icon: 'tools', karigarOnly: true },
   { href: '/app/orders', key: 'nav_orders', icon: 'orders' },
   { href: '/app/customers', key: 'nav_customers', icon: 'customers', noKarigar: true },
   { href: '/app/karigar', key: 'nav_karigar', icon: 'karigar', noKarigar: true },
-  { href: '/app/stock', key: 'nav_stock', icon: 'box', noKarigar: true },
+  { href: '/app/stock', key: 'nav_stock', icon: 'box', noKarigar: true, feature: 'stock' },
   { href: '/app/expenses', key: 'nav_expenses', icon: 'expenses', manager: true },
   { href: '/app/reports', key: 'nav_reports', icon: 'reports', manager: true },
-  { href: '/app/branches', key: 'nav_branches', icon: 'branch', manager: true },
+  { href: '/app/branches', key: 'nav_branches', icon: 'branch', manager: true, feature: 'branches' },
   { href: '/app/settings', key: 'nav_settings', icon: 'settings', noKarigar: true },
   { href: '/app/billing', key: 'nav_billing', icon: 'billing', manager: true },
 ];
@@ -31,13 +31,14 @@ function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [more, setMore] = useState(false);
   const karigar = st.role === 'karigar';
-  const nav = NAV.filter((n) => (!n.manager || st.canManage) && (karigar ? !n.noKarigar : !n.karigarOnly));
+  const nav = NAV.filter((n) => (!n.manager || st.canManage) && (karigar ? !n.noKarigar : !n.karigarOnly) && (!n.feature || platform.features[n.feature]));
   const isOn = (h: string) => (h === '/app' ? path === '/app' : path.startsWith(h));
   // Offline support: keeps the app's files so it opens without internet.
   useEffect(() => {
     if (st.demo || !('serviceWorker' in navigator) || process.env.NODE_ENV !== 'production') return;
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  }, [st.demo]);
+    if (platform.features.offline) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    else navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
+  }, [st.demo, platform.features.offline]);
   // A karigar login opens on their own work list.
   useEffect(() => { if (st.ready && karigar && (path === '/app' || path === '/app/')) router.replace('/app/my-work'); }, [st.ready, karigar, path, router]);
 

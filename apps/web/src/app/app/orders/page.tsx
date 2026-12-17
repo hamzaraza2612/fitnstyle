@@ -7,11 +7,14 @@ import { useStore } from '@/lib/store';
 import { useLang } from '@/lib/lang';
 import { OrderRow } from '@/components/OrderRow';
 import { Icon } from '@/components/ui';
+import { ScanButton, orderFromCode } from '@/components/Scanner';
+import { usePlatform } from '@/lib/platform';
 import type { I18nKey } from '@fitnstyle/core';
 
 function Orders() {
   const { data, open } = useStore();
   const { t } = useLang();
+  const Fe = usePlatform().features;
   const sp = useSearchParams();
   const [f, setF] = useState(sp.get('f') || 'active');
   const [q, setQ] = useState('');
@@ -27,7 +30,7 @@ function Orders() {
     all: () => true,
   };
   STATUSES.forEach((s) => (F[s] = (o) => o.status === s));
-  const tabs: [string, I18nKey][] = [['active', 'f_active'], ['rush', 'rush'], ['today', 'dash_today'], ['late', 'f_late'], ['due', 'f_due'], ...STATUSES.map((s) => [s, `st_${s}`] as [string, I18nKey]), ['all', 'f_all']];
+  const tabs: [string, I18nKey][] = [['active', 'f_active'], ...(Fe.rush ? [['rush', 'rush'] as [string, I18nKey]] : []), ['today', 'dash_today'], ['late', 'f_late'], ['due', 'f_due'], ...STATUSES.map((s) => [s, `st_${s}`] as [string, I18nKey]), ['all', 'f_all']];
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -41,10 +44,16 @@ function Orders() {
     <>
       <div className="page-head">
         <div><h1>{t('orders_title')}</h1><p className="sub">{t('orders_count', { n: data.orders.length })}</p></div>
-        <div className="head-actions"><button className="btn primary" onClick={() => open({ kind: 'newOrder' })}><Icon name="plus" />{t('new_order')}</button></div>
+        <div className="head-actions">{Fe.scan && <ScanButton />}<button className="btn primary" onClick={() => open({ kind: 'newOrder' })}><Icon name="plus" />{t('new_order')}</button></div>
       </div>
       <div className="toolbar">
-        <label className="search"><Icon name="search" /><input placeholder={t('orders_search')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('search')} /></label>
+        <label className="search"><Icon name="search" /><input placeholder={t('orders_search')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('search')}
+          onKeyDown={(e) => {
+            // A USB barcode scanner types the order number and presses Enter: open that order straight away.
+            if (e.key !== 'Enter') return;
+            const o = orderFromCode(q, data.orders) || (list.length === 1 ? list[0] : undefined);
+            if (o) { open({ kind: 'order', id: o.id }); setQ(''); }
+          }} /></label>
       </div>
       <div className="tabs">
         {!tabs.some(([k]) => k === f) && F[f] && <button className="on">{t(f === 'production' ? 'in_production' : 'today_orders')}<span className="c num">{data.orders.filter(F[f]).length}</span></button>}

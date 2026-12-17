@@ -8,10 +8,13 @@ import { useLang } from '@/lib/lang';
 import { publicOrigin } from '@/lib/supabase';
 import { OrderRow } from '@/components/OrderRow';
 import { Icon } from '@/components/ui';
+import { ScanButton } from '@/components/Scanner';
+import { usePlatform } from '@/lib/platform';
 
 export default function Dashboard() {
   const { data, open, canManage, demo } = useStore();
   const { lang, t } = useLang();
+  const F = usePlatform().features;
   const today = todayISO();
   const act = data.orders.filter((o) => o.status !== 'delivered');
   const bookedToday = data.orders.filter((o) => o.booking_date === today).length;
@@ -35,6 +38,7 @@ export default function Dashboard() {
       <div className="page-head">
         <div><h1>{data.shop.name}</h1><p className="sub">{dt}</p></div>
         <div className="head-actions">
+          {F.scan && <ScanButton />}
           <button className="btn" onClick={() => open({ kind: 'customer', id: null })}>{t('new_customer')}</button>
           <button className="btn primary" onClick={() => open({ kind: 'newOrder' })}><Icon name="plus" />{t('new_order')}</button>
         </div>
@@ -42,7 +46,7 @@ export default function Dashboard() {
 
       <div className="stats six">
         <Link className="stat" href="/app/orders?f=today_booked"><span className="v num">{bookedToday}</span><span className="l">{t('today_orders')}</span></Link>
-        <Link className="stat" href="/app/reports#drawer">
+        <Link className="stat" href={F.cash_drawer ? '/app/reports#drawer' : '/app/reports'}>
           <span className="v num">{rs(col.total + salesToday)}</span><span className="l">{t('today_collection')}</span>
           <span className="split num">{t('advance_short')} {rs(col.advance)} · {t('final_short')} {rs(col.final)}</span>
         </Link>
@@ -59,10 +63,10 @@ export default function Dashboard() {
           <Link key={s} href={`/app/orders?f=${s}`} className={`stage st-${s}`}><b className="num">{act.filter((o) => o.status === s).length}</b><span>{t(`st_${s}`)}</span></Link>
         ))}
         <Link href="/app/orders?f=today" className="stage"><b className="num">{dueToday}</b><span>{t('dash_today')}</span></Link>
-        <Link href="/app/orders?f=rush" className={`stage rush ${rush ? 'on' : ''}`}><b className="num">{rush}</b><span><Icon name="bolt" />{t('rush_orders')}</span></Link>
+        {F.rush && <Link href="/app/orders?f=rush" className={`stage rush ${rush ? 'on' : ''}`}><b className="num">{rush}</b><span><Icon name="bolt" />{t('rush_orders')}</span></Link>}
       </nav>
 
-      {low.length > 0 && (
+      {F.stock && low.length > 0 && (
         <div className="banner notice lowstock"><Icon name="box" />{t('low_stock')}: {low.map((i) => `${i.name} (${i.qty} ${t(`u_${i.unit}`)})`).join(', ')} <Link href="/app/stock">{t('nav_stock')}</Link></div>
       )}
 

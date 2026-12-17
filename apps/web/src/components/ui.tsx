@@ -5,6 +5,7 @@ import { useLang } from '@/lib/lang';
 import { useStore } from '@/lib/store';
 
 const P: Record<string, string> = {
+  scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9v6M10 9v6M13 9v6M16.5 9v6"/>',
   clock: '<path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/>',
   box: '<path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/>',
   branch: '<path d="M3 21h18M5 21V9l4-3 4 3v12M13 21v-9l3-2 3 2v9M8 13h2M8 17h2"/>',

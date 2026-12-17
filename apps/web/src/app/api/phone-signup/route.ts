@@ -4,10 +4,13 @@ import { normalizePk, phoneEmail, validPin } from '@/lib/phone';
 import { pinPassword } from '@/lib/pin-server';
 import { hit } from '@/lib/ratelimit';
 
+import { serverFeature } from '@/lib/platform-server';
+
 export const dynamic = 'force-dynamic';
 
 /** Creates a mobile + PIN account. The client then logs in through /api/phone-login. */
 export async function POST(req: Request) {
+  if (!(await serverFeature('phone_login'))) return NextResponse.json({ error: 'FEATURE_OFF' }, { status: 403 });
   const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
   if (!hit(`su:${ip}`, 5, 3600_000)) return NextResponse.json({ error: 'TOO_MANY' }, { status: 429 });
   const b = (await req.json().catch(() => ({}))) as { phone?: string; pin?: string; name?: string };

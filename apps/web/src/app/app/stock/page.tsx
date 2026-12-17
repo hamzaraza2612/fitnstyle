@@ -5,6 +5,7 @@ import { useStore } from '@/lib/store';
 import { useLang } from '@/lib/lang';
 import { Field, Icon, Sheet } from '@/components/ui';
 import { matchCustomer } from '@/components/Modals';
+import { useFeature } from '@/lib/platform';
 
 const CATS = ['fabric', 'accessory', 'ready', 'other'] as const;
 const UNITS = ['meter', 'yard', 'piece', 'set'] as const;
@@ -12,6 +13,13 @@ const blank = (): InventoryItem => ({ id: uid(), name: '', category: 'fabric', u
 const n2 = (v: string) => v.replace(/[^\d.]/g, '');
 
 export default function Stock() {
+  const on = useFeature('stock');
+  const { t } = useLang();
+  if (!on) return <div className="empty">{t('feature_off')}</div>;
+  return <StockPage />;
+}
+
+function StockPage() {
   const st = useStore();
   const { data, canManage, ask } = st;
   const { lang, t } = useLang();

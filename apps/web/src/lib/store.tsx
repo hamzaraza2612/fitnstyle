@@ -9,7 +9,7 @@ import {
 import { createCloudBackend, createDemoBackend, type Backend, type Backup, type NewOrder, type NewSale, type ShopPatch } from './backend';
 import { sb, supabaseConfigured } from './supabase';
 import { useLang } from './lang';
-import { usePlatform } from './platform';
+import { loadPlatform, usePlatform } from './platform';
 import { isNetworkError, isOnline, loadBoot, loadSnapshot, saveBoot, saveSnapshot, withOffline } from './offline';
 
 export type Modal =
@@ -167,9 +167,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           try { const saved = localStorage.getItem('fns-shop'); const f = list.find((x) => x.id === saved); if (f) pick = f; } catch {}
           return pick;
         };
-        const wrap = (pick: ShopRef) => withOffline(createCloudBackend(pick.id, pick.role), pick.id, setPendingSync);
+        const useOffline = (await loadPlatform()).features?.offline !== false;
+        const wrap = (pick: ShopRef): SyncBackend => useOffline
+          ? withOffline(createCloudBackend(pick.id, pick.role), pick.id, setPendingSync)
+          : createCloudBackend(pick.id, pick.role);
         // No internet: open the copy saved on this device.
         const openOffline = async () => {
+          if (!useOffline) return false;
           const boot = await loadBoot();
           const pick = boot?.shops?.length ? pickFrom(boot.shops) : null;
           const snap = pick ? await loadSnapshot(pick.id) : undefined;
@@ -178,7 +182,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           if (cancelled) return true;
           setUserEmail(boot.email); setIsAdmin(boot.isAdmin); setShops(boot.shops); setBackend(b);
           setData(norm(snap)); setOffline(true);
-          setPendingSync(await b.pending()); setReady(true);
+          setPendingSync((await b.pending?.()) || 0); setReady(true);
           return true;
         };
         if (!isOnline() && (await openOffline())) return;
@@ -198,12 +202,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           const pick = pickFrom(list);
           const b = wrap(pick);
           // Send anything saved while offline before reading, so the screen shows it with its order number.
-          const n = await b.pending();
-          if (n) await b.flush();
+          const n = (await b.pending?.()) || 0;
+          if (n && b.flush) await b.flush();
           const d = await b.load();
           if (cancelled) return;
           void saveBoot({ email: s.session.user.email || '', isAdmin: !!prof?.is_admin, shops: list });
-          setShops(list); setBackend(b); setData(norm(d)); setPendingSync(await b.pending()); setReady(true);
+          setShops(list); setBackend(b); setData(norm(d)); setPendingSync((await b.pending?.()) || 0); setReady(true);
         } catch (e) {
           if (isNetworkError(e) && (await openOffline())) return;
           throw e;
@@ -222,7 +226,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   /* ---------- offline copy and sync ---------- */
   useEffect(() => {
-    if (!ready || backend.kind !== 'cloud' || !data.shop.id) return;
+    if (!ready || backend.kind !== 'cloud' || !data.shop.id || !backend.flush) return;
     const h = setTimeout(() => { void saveSnapshot(data); }, 800);
     return () => clearTimeout(h);
   }, [data, ready, backend.kind]);

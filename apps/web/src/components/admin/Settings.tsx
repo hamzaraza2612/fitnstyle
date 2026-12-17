@@ -1,7 +1,27 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { DEFAULT_PLATFORM, loadPlatform, setPlatformCache, type PlatformSettings } from '@/lib/platform';
+import { DEFAULT_PLATFORM, loadPlatform, setPlatformCache, type FeatureKey, type PlatformSettings } from '@/lib/platform';
 import { rpc } from './util';
+
+const FEATURE_INFO: [FeatureKey, string, string][] = [
+  ['scan', 'Scan slips with the camera', 'Scan slip button on the dashboard and orders page; opens the order from the barcode or QR.'],
+  ['barcode', 'Barcode on slips', 'Order number as a barcode on slips and the A4 invoice.'],
+  ['slip_58', '58 mm slips', 'Shops can choose 58 mm thermal paper as well as 80 mm.'],
+  ['invoice_a4', 'A4 invoice', 'Full-page invoice button on every order.'],
+  ['family', 'Family profiles', 'Sons, brothers and others under one customer, each with their own measurements.'],
+  ['measure_history', 'Measurement history', 'Earlier measurements list in the customer form.'],
+  ['rush', 'Rush orders', 'Rush tick, badge, filter and dashboard counter.'],
+  ['cash_drawer', 'Cash drawer report', 'Money received by method for any dates, on the Reports page.'],
+  ['karigar_wages', 'Karigar wages', 'Advances, wage payouts, money still to pay and the job sheet.'],
+  ['karigar_login', 'Karigar logins', 'Shops can invite a karigar who sees only their own work. New karigar invites are refused when off.'],
+  ['stock', 'Stock and counter sales', 'Stock page and sales. New items and sales are refused when off.'],
+  ['branches', 'Branches', 'Branches page and Add branch.'],
+  ['offline', 'Offline mode', 'App opens and saves work without internet, then syncs.'],
+  ['phone_login', 'Mobile number + PIN login', 'Sign up and log in with 03XX number and a 6-digit PIN. Turned off, PIN logins stop working.'],
+  ['order_email', 'Order emails to customers', 'Shops can email customers when an order is booked or ready (needs SMTP).'],
+  ['import', 'Excel / CSV import', 'Import customers from a spreadsheet in Settings.'],
+  ['backup_restore', 'Backup and restore', 'Download a full backup and restore it in Settings. Restore is refused when off.'],
+];
 
 const PLAN_NAMES: Record<string, string> = { starter: 'Starter', pro: 'Pro', plus: 'Shop Plus' };
 
@@ -57,6 +77,18 @@ export function Settings() {
           <div className="field"><label htmlFor="st-td">Free trial length (days)</label><input id="st-td" inputMode="numeric" value={s.trial_days} onChange={(e) => setS({ ...s, trial_days: Number(e.target.value) || 0 })} /><span className="hint">For new shops. Existing trials keep their end date.</span></div>
           <div className="field"><label htmlFor="st-tu">Users allowed during the trial</label><input id="st-tu" inputMode="numeric" value={s.trial_max_users} onChange={(e) => setS({ ...s, trial_max_users: Number(e.target.value) || 1 })} /></div>
           <label className="check"><input type="checkbox" checked={s.signups_open} onChange={(e) => setS({ ...s, signups_open: e.target.checked })} /> New shops can sign up</label>
+        </div>
+      </section>
+
+      <section className="panel" id="features">
+        <div className="panel-head"><div><h2>Features</h2><p className="sub">Switch any part of FitNStyle on or off for every shop. A shop can still turn off barcodes, 58 mm slips and customer emails for itself.</p></div></div>
+        <div className="panel-body featgrid">
+          {FEATURE_INFO.map(([k, name, what]) => (
+            <label key={k} className={`featrow ${s.features[k] ? 'on' : ''}`}>
+              <input type="checkbox" checked={s.features[k] !== false} onChange={(e) => setS({ ...s, features: { ...s.features, [k]: e.target.checked } })} />
+              <span><b>{name}</b><small>{what}</small></span>
+            </label>
+          ))}
         </div>
       </section>
 

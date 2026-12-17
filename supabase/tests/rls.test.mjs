@@ -213,3 +213,17 @@ ok((await sysq(`select name, shop_id from customers where id='${cA}'`)).rows[0].
 await as(A, `select public.create_shop('Ali Tailors Branch 2','0300','Multan','{}'::jsonb)`);
 const br = await as(A, `select * from public.my_branches()`);
 ok(Array.isArray(br) && br.length >= 2 && br.some((x) => x.name === 'Ali Tailors Branch 2'), 'owner sees all branches with figures');
+
+// ---------------------------------------------------------------- owner console feature switches
+const fs0 = (await as(null, `select public.get_platform_settings() as s`))[0].s.features;
+ok(fs0 && fs0.stock === true && fs0.scan === true && Object.keys(fs0).length >= 17, 'every feature is on by default');
+await sysq(`update platform_settings set data = data || '{"features":{"stock":false,"karigar_login":false,"backup_restore":false}}' where id=1`);
+const fs1 = (await as(null, `select public.get_platform_settings() as s`))[0].s.features;
+ok(fs1.stock === false && fs1.scan === true, 'turning one feature off keeps the others on');
+ok((await as(A, `insert into inventory_items (shop_id,name) values ('${shopA}','Cloth')`)).error?.includes('turned off'), 'stock refused when the feature is off');
+ok((await as(A, `insert into shop_invites (shop_id,email,role) values ('${shopA}','k2@x.pk','karigar')`)).error?.includes('turned off'), 'karigar invite refused when karigar logins are off');
+ok(!(await as(A, `insert into shop_invites (shop_id,email,role) values ('${shopA}','s2@x.pk','staff')`)).error, 'staff invites still work');
+ok((await as(A, `select public.restore_backup('${shopA}', $1, false)`, [JSON.stringify(bk)])).error?.includes('turned off'), 'restore refused when backup and restore is off');
+ok((await as(A, `select public.restore_backup_run('${shopA}', $1, false)`, [JSON.stringify(bk)])).error, 'the inner restore cannot be called directly');
+await sysq(`update platform_settings set data = data || '{"features":{"stock":true,"karigar_login":true,"backup_restore":true}}' where id=1`);
+ok(!(await as(A, `insert into inventory_items (shop_id,name) values ('${shopA}','Cloth')`)).error, 'stock works again when switched back on');

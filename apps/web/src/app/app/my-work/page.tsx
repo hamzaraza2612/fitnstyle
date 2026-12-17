@@ -3,6 +3,7 @@ import { STATUSES, fmtDate, garmentOf, karigarWages, memberName, monthRange, rs,
 import { useStore } from '@/lib/store';
 import { useLang } from '@/lib/lang';
 import { Icon, StatusPill } from '@/components/ui';
+import { usePlatform } from '@/lib/platform';
 
 /** What a karigar sees after logging in: their pieces and their own account, nothing else. */
 export default function MyWork() {
@@ -15,6 +16,7 @@ export default function MyWork() {
     .sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent) || a.delivery_date.localeCompare(b.delivery_date));
   const m = monthRange(0);
   const w = me ? karigarWages(me, data.orders, data.karigar_ledger, m) : null;
+  const showMoney = usePlatform().features.karigar_wages;
   const next = (s: string) => STATUSES[Math.min(statusIndex(s as never) + 1, 3)];
 
   return (
@@ -44,7 +46,7 @@ export default function MyWork() {
           }) : <div className="empty">{t('karigar_none_orders')}</div>}
         </div>
       </section>
-      {w && (
+      {w && showMoney && (
         <section className="panel">
           <div className="panel-head"><h2>{t('my_money')}</h2></div>
           <div className="panel-body money">
