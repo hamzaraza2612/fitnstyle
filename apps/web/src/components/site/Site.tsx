@@ -8,6 +8,7 @@ import { supportWa } from '@/lib/supabase';
 import { PeriodToggle, PlanCards } from '@/components/PlanCards';
 import { Icon, Logo } from '@/components/ui';
 import { LiveDemo } from './LiveDemo';
+import { LazyVideo } from './LazyVideo';
 
 export function useSite() {
   const { lang } = useLang();
@@ -71,7 +72,7 @@ export function Home() {
         <div className="s-hero-bg" aria-hidden="true" />
         <div className="s-wrap s-hero-in">
           <div className="s-hero-copy">
-            <h1>{s('hero_title').split(/(FitNStyle)/).map((part, i) => part === 'FitNStyle' ? <span key={i} className="s-brandword">{part}</span> : part)}</h1>
+            <h1>{s('hero_title').split(/(FitNStyle|\S+-\S+)/).map((part, i) => part === 'FitNStyle' ? <span key={i} className="s-brandword">{part}</span> : part.includes('-') ? <span key={i} className="nowrap">{part}</span> : part)}</h1>
             <p className="lead">{s('hero_sub')}</p>
             <div className="s-cta">
               <Link href="/signup" className="btn gold lg">{s('hero_cta')}</Link>
@@ -131,9 +132,7 @@ export function Home() {
       <section className="s-sec s-craft">
         <div className="s-wrap s-craft-in">
           <figure className="s-clip">
-            <video autoPlay muted loop playsInline preload="metadata" poster="/media/craft-poster.jpg" aria-hidden="true">
-              <source src="/media/craft-clip.mp4" type="video/mp4" />
-            </video>
+            <LazyVideo src="/media/craft-clip.mp4" poster="/media/craft-poster.jpg" />
           </figure>
           <div>
             <p className="s-eyebrow"><span />{s('craft_kicker')}</p>
@@ -152,7 +151,7 @@ export function Home() {
             <Link href="/demo" className="btn outline">{s('hero_demo')}</Link>
           </div>
           <div className="s-player">
-            <video controls preload="metadata" playsInline poster="/media/demo-poster.jpg">
+            <video controls preload="none" playsInline poster="/media/demo-poster.jpg">
               <source src="/media/fitnstyle-demo.mp4" type="video/mp4" />
             </video>
           </div>

@@ -104,7 +104,7 @@ export function Field({ label, children, hint, id }: { label: string; children: 
 
 /** The FitNStyle logo (gold on navy). `full` adds the "Tailor management system" line. */
 export function Logo({ full = false, className = '' }: { full?: boolean; className?: string }) {
-  return <img src={full ? '/brand/logo-full.webp' : '/brand/logo-nav.webp'} alt="FitNStyle" className={`logo-img ${full ? 'full' : ''} ${className}`} width={full ? 797 : 428} height={full ? 300 : 160} decoding="async" />;
+  return <img src={full ? '/brand/logo-full.webp' : '/brand/logo-nav.webp'} alt="FitNStyle" className={`logo-img ${full ? 'full' : ''} ${className}`} width={full ? 584 : 428} height={full ? 220 : 160} decoding="async" loading={full ? 'lazy' : undefined} />;
 }
 
 export function Tape({ className = '' }: { className?: string }) {
