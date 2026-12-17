@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from 'next';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import '@fontsource/montserrat/400.css';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/600.css';
 import '@fontsource/montserrat/700.css';
-import '@fontsource/playfair-display/600-italic.css';
-import '@fontsource/playfair-display/700-italic.css';
+import '@fontsource/playfair-display/600.css';
 import '@fontsource/playfair-display/700.css';
 import '@fontsource/noto-nastaliq-urdu/400.css';
 import '@fontsource/noto-nastaliq-urdu/700.css';
@@ -13,20 +12,38 @@ import './globals.css';
 import { LangProvider } from '@/lib/lang';
 import type { Lang } from '@fitnstyle/core';
 import { serverPublicConfig } from '@/lib/supabase';
+import { SEO, siteUrl } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.PUBLIC_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://fitnstyle.fit'),
-  title: { default: 'FitNStyle | Tailor management system', template: '%s | FitNStyle' },
-  description: 'Run your tailor shop from your phone or computer: customer measurements, orders, receipt slips, karigar accounts, WhatsApp messages and reports. In English and Urdu.',
-  openGraph: { title: 'FitNStyle', description: 'Tailor shop software in English and Urdu', url: '/', siteName: 'FitNStyle', type: 'website' },
-  manifest: '/manifest.webmanifest',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const google = process.env.GOOGLE_SITE_VERIFICATION;
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: { default: SEO.en.title, template: '%s | FitNStyle' },
+    description: SEO.en.description,
+    keywords: [...SEO.en.keywords, ...SEO.ur.keywords],
+    applicationName: 'FitNStyle',
+    authors: [{ name: 'FitNStyle' }],
+    category: 'business',
+    openGraph: {
+      title: SEO.en.title, description: SEO.en.description, url: '/', siteName: 'FitNStyle', type: 'website',
+      locale: 'en_PK', alternateLocale: ['ur_PK'],
+      images: [{ url: '/brand/og.jpg', width: 1200, height: 630, alt: SEO.en.ogAlt }],
+    },
+    twitter: { card: 'summary_large_image', title: SEO.en.title, description: SEO.en.description, images: ['/brand/og.jpg'] },
+    robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
+    ...(google ? { verification: { google } } : {}),
+    formatDetection: { telephone: false },
+    manifest: '/manifest.webmanifest',
+  };
+}
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0A1325' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const c = await cookies();
-  const lang: Lang = c.get('fns-lang')?.value === 'ur' ? 'ur' : 'en';
+  const h = await headers();
+  const asked = h.get('x-fns-lang'); // set by proxy.ts for ?lang=ur / ?lang=en
+  const lang: Lang = (asked || c.get('fns-lang')?.value) === 'ur' ? 'ur' : 'en';
   return (
     <html lang={lang} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
       <head>

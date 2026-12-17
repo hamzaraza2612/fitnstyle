@@ -39,6 +39,7 @@ Everything (Postgres, login, API, photo storage, website/app, HTTPS) runs on one
 nano .env                     # set PUBLIC_URL, SITE_ADDRESS, ACME_EMAIL
 docker compose up -d --build
 ./scripts/make-admin.sh you@example.com   # after you sign up
+./scripts/reset-password.sh you@example.com --admin   # forgot the password: sets a new one
 ```
 
 Server already runs Nginx for other sites? Use `./scripts/install-behind-nginx.sh fitnstyle.fit you@example.com` instead: it binds FitNStyle to a free local port, adds the Nginx site and runs certbot.

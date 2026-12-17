@@ -83,6 +83,13 @@ Ab `https://fitnstyle.fit` khulega. Signup karke apni dukaan banayein, phir khud
 
 `https://fitnstyle.fit/admin` par saari dukaanen nazar aayengi.
 
+**Password bhool gaye?** Server par naya password set karein (`--admin` se account admin bhi ban jata hai):
+
+```bash
+./scripts/reset-password.sh aap-ki-email@example.com --admin            # naya password khud ban jayega
+./scripts/reset-password.sh aap-ki-email@example.com 'NayaPassword123'  # ya apna password dein
+```
+
 **`.env` ki copy kisi mehfooz jagah rakhein.** Is ke baghair database nahi khulega.
 
 ## Roz ke kaam

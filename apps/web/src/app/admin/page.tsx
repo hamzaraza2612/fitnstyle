@@ -23,7 +23,7 @@ export default function Admin() {
   const load = async () => {
     if (!supabaseConfigured()) { setErr('Supabase is not configured. The admin panel works once the app is connected.'); return; }
     const { data, error } = await sb().rpc('admin_list_shops');
-    if (error) setErr(error.message.includes('Admins') ? 'This account is not an admin. Set profiles.is_admin = true for your user in Supabase.' : error.message);
+    if (error) setErr(error.message.includes('Admins') ? 'This account is not an admin. On the server, run: ./scripts/make-admin.sh your@email (or ./scripts/reset-password.sh your@email --admin if you also forgot the password).' : error.message);
     else setRows(data as Row[]);
   };
   useEffect(() => { void load(); }, []);

@@ -68,10 +68,10 @@ export function Home() {
     <div className="site">
       <SiteHeader />
       <section className="s-hero">
+        <div className="s-hero-bg" aria-hidden="true" />
         <div className="s-wrap s-hero-in">
           <div className="s-hero-copy">
-            <p className="s-eyebrow"><span />{s('eyebrow')}</p>
-            <h1>{s('hero_title')}</h1>
+            <h1>{s('hero_title').split(/(FitNStyle)/).map((part, i) => part === 'FitNStyle' ? <span key={i} className="s-brandword">{part}</span> : part)}</h1>
             <p className="lead">{s('hero_sub')}</p>
             <div className="s-cta">
               <Link href="/signup" className="btn gold lg">{s('hero_cta')}</Link>
@@ -79,13 +79,24 @@ export function Home() {
             </div>
             <p className="s-note">{s('hero_note')} <Link href="/demo">{s('hero_demo')} →</Link></p>
           </div>
-          <LiveDemo lang={lang} />
         </div>
       </section>
 
       <section className="s-strip">
         <div className="s-wrap s-strip-in">
           {(['1', '2', '3'] as const).map((n) => <div key={n}><b>{s(`strip_${n}` as SiteKey)}</b><span>{s(`strip_${n}b` as SiteKey)}</span></div>)}
+        </div>
+      </section>
+
+      <section className="s-sec s-live">
+        <div className="s-wrap s-live-in">
+          <div>
+            <p className="s-eyebrow"><span />{s('live_kicker')}</p>
+            <h2 className="s-h2">{s('live_title')}</h2>
+            <p className="lead">{s('live_sub')}</p>
+            <Link href="/demo" className="btn outline">{s('hero_demo')}</Link>
+          </div>
+          <LiveDemo lang={lang} />
         </div>
       </section>
 
@@ -113,6 +124,21 @@ export function Home() {
             {FEATS.map((f) => (
               <article key={f.t} className="s-feat"><span className="s-feat-ic"><Icon name={f.icon} /></span><h3>{s(f.t)}</h3><p>{s(f.d)}</p></article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="s-sec s-craft">
+        <div className="s-wrap s-craft-in">
+          <figure className="s-clip">
+            <video autoPlay muted loop playsInline preload="metadata" poster="/media/craft-poster.jpg" aria-hidden="true">
+              <source src="/media/craft-clip.mp4" type="video/mp4" />
+            </video>
+          </figure>
+          <div>
+            <p className="s-eyebrow"><span />{s('craft_kicker')}</p>
+            <h2 className="s-h2">{s('craft_title')}</h2>
+            <p className="lead">{s('craft_sub')}</p>
           </div>
         </div>
       </section>

@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@fitnstyle/core'],
   poweredByHeader: false,
   images: { unoptimized: true },
+  // Private pages stay out of search results.
+  async headers() {
+    const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
+    return ['/app/:path*', '/app', '/admin', '/setup', '/t/:path*'].map((source) => ({ source, headers: noindex }));
+  },
 };
 
 export default nextConfig;
