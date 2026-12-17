@@ -2,7 +2,7 @@
 import { useMemo, useRef, useState } from 'react';
 import {
   STATUSES, addDaysISO, buildWaMessage, fmtDate, garmentOf, hasMeasurements, orderDue, orderPaid, orderSubtotal, orderTotal,
-  rs, statusIndex, todayISO, trackUrl, uid, waKindFor, waLink,
+  orderTrackUrl, rs, statusIndex, todayISO, uid, waKindFor, waLink,
   type Customer, type Karigar, type OrderItem, type Payment,
 } from '@fitnstyle/core';
 import { newCustomer, useStore } from '@/lib/store';
@@ -27,7 +27,7 @@ export function ModalHost() {
 /* ======================================================================= order detail */
 function OrderDetail({ id }: { id: string }) {
   const st = useStore();
-  const { data, close, open, ask, canManage } = st;
+  const { data, close, open, ask, canManage, demo } = st;
   const { lang, t } = useLang();
   const o = data.orders.find((x) => x.id === id);
   const [amt, setAmt] = useState<string>('');
@@ -40,8 +40,8 @@ function OrderDetail({ id }: { id: string }) {
   const pays = data.payments.filter((p) => p.order_id === o.id).sort((a, b) => a.paid_on.localeCompare(b.paid_on));
   const types = [...new Set(o.items.map((i) => i.garment))];
   const origin = publicOrigin();
-  const wa = waLink(c.phone, buildWaMessage(waKindFor(o), o, c, data.shop, data.payments, origin, lang));
-  const waDue = waLink(c.phone, buildWaMessage('due', o, c, data.shop, data.payments, origin, lang));
+  const wa = waLink(c.phone, buildWaMessage(waKindFor(o), o, c, data.shop, data.payments, origin, lang, demo));
+  const waDue = waLink(c.phone, buildWaMessage('due', o, c, data.shop, data.payments, origin, lang, demo));
 
   const takePayment = async () => {
     const a = Math.round(Number(amt || due));
@@ -50,7 +50,8 @@ function OrderDetail({ id }: { id: string }) {
     setAmt('');
   };
   const copyTrack = async () => {
-    try { await navigator.clipboard.writeText(trackUrl(origin, o.track_code)); st.toast(t('saved')); } catch { st.toast(trackUrl(origin, o.track_code)); }
+    const url = orderTrackUrl(origin, o, c, data.shop, data.payments, demo);
+    try { await navigator.clipboard.writeText(url); st.toast(t('saved')); } catch { st.toast(url); }
   };
 
   return (
@@ -258,7 +259,7 @@ function OrderForm({ customerId }: { customerId?: string }) {
 /* ======================================================================= customer */
 function CustomerForm({ id, returnToOrder }: { id: string | null; returnToOrder?: boolean }) {
   const st = useStore();
-  const { data, close, open, ask, canManage } = st;
+  const { data, close, open, ask, canManage, demo } = st;
   const { lang, t } = useLang();
   const existing = id ? data.customers.find((x) => x.id === id) : null;
   const [c, setC] = useState<Customer>(() => (existing ? JSON.parse(JSON.stringify(existing)) : newCustomer()));
@@ -332,7 +333,7 @@ function CustomerForm({ id, returnToOrder }: { id: string | null; returnToOrder?
 /* ======================================================================= karigar */
 function KarigarForm({ id }: { id: string | null }) {
   const st = useStore();
-  const { data, close, open, ask, canManage } = st;
+  const { data, close, open, ask, canManage, demo } = st;
   const { lang, t } = useLang();
   const ex = id ? data.karigars.find((k) => k.id === id) : null;
   const G = data.shop.settings.garments.filter((g) => g.active);

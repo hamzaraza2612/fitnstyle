@@ -349,7 +349,7 @@ a.stat:hover { border-color: var(--muted); }
 .slip .nomeas { border: 1px dashed #b33; color: #b33; padding: 4px 6px; font-size: 11.5px; margin-top: 4px; }
 .slip .note { margin-top: 6px; }
 .slip .qrbox { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-.slip .qr { width: 84px; height: 84px; image-rendering: pixelated; }
+.slip .qr { width: 124px; height: 124px; display: block; }
 
 @media print {
   @page { margin: 4mm; }

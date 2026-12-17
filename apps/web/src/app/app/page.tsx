@@ -8,7 +8,7 @@ import { OrderRow } from '@/components/OrderRow';
 import { Icon } from '@/components/ui';
 
 export default function Dashboard() {
-  const { data, open, canManage } = useStore();
+  const { data, open, canManage, demo } = useStore();
   const { lang, t } = useLang();
   const act = data.orders.filter((o) => o.status !== 'delivered');
   const today = act.filter((o) => daysFromToday(o.delivery_date) === 0).length;
@@ -55,7 +55,7 @@ export default function Dashboard() {
                     <strong>{c.name} <span className="r-no num">#{o.no}</span></strong>
                     <small>{itemsSummary(o, data.shop.settings.garments, lang)}{d > 0 ? ` · ${t('due_short')} ${rs(d)}` : ''}</small>
                   </button>
-                  <a className="btn wa sm" target="_blank" rel="noopener noreferrer" href={waLink(c.phone, buildWaMessage('ready', o, c, data.shop, data.payments, publicOrigin(), lang))}><Icon name="wa" />{t('whatsapp')}</a>
+                  <a className="btn wa sm" target="_blank" rel="noopener noreferrer" href={waLink(c.phone, buildWaMessage('ready', o, c, data.shop, data.payments, publicOrigin(), lang, demo))}><Icon name="wa" />{t('whatsapp')}</a>
                 </div>
               );
             }) : <div className="empty">{t('dash_none_ready')}</div>}

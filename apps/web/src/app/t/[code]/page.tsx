@@ -1,12 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { use, useEffect, useState } from 'react';
-import { STATUSES, fmtDate, garmentOf, rs, statusIndex, DEFAULT_GARMENTS, type GarmentType, type PublicTrack, type ShopData } from '@fitnstyle/core';
+import { STATUSES, fmtDate, garmentOf, readTrackSnapshot, rs, statusIndex, DEFAULT_GARMENTS, type ShopData, type TrackView } from '@fitnstyle/core';
 import { LangSwitch, useLang } from '@/lib/lang';
 import { sb, supabaseConfigured } from '@/lib/supabase';
 import { Logo, Tape } from '@/components/ui';
 
-type Track = PublicTrack & { garments?: GarmentType[] };
+type Track = TrackView;
 
 export default function TrackPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = use(params);
@@ -23,7 +23,12 @@ export default function TrackPage({ params }: { params: Promise<{ code: string }
       try {
         const s = JSON.parse(localStorage.getItem('fns-demo-v1') || 'null') as ShopData | null;
         const o = s?.orders.find((x) => x.track_code === code);
-        if (!s || !o) return setD('none');
+        if (!s || !o) {
+          // Opened on another phone (e.g. a scanned QR): demo links carry the order's details after #d=.
+          const snap = new URLSearchParams(window.location.hash.slice(1)).get('d');
+          const v = snap ? readTrackSnapshot(snap) : null;
+          return setD(v ? { ...v, garments: [...(v.garments || []), ...DEFAULT_GARMENTS] } : 'none');
+        }
         const c = s.customers.find((x) => x.id === o.customer_id);
         const total = o.items.reduce((a, i) => a + i.qty * i.rate, 0) - (o.discount || 0);
         setD({

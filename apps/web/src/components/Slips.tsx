@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import {
-  fmtDate, garmentOf, hasMeasurements, orderDue, orderPaid, orderSubtotal, orderTotal, rs, todayISO, trackUrl,
+  fmtDate, garmentOf, hasMeasurements, orderDue, orderPaid, orderSubtotal, orderTotal, orderTrackUrl, rs, todayISO,
   type Customer, type Order,
 } from '@fitnstyle/core';
 import { useStore } from '@/lib/store';
@@ -10,10 +10,14 @@ import { useLang } from '@/lib/lang';
 import { publicOrigin } from '@/lib/supabase';
 import { Icon, Sheet } from './ui';
 
+/** Vector QR with a white quiet zone, so it stays sharp and scannable on thermal printers. */
 function Qr({ text }: { text: string }) {
   const [src, setSrc] = useState('');
-  useEffect(() => { QRCode.toDataURL(text, { margin: 0, width: 220, errorCorrectionLevel: 'M' }).then(setSrc).catch(() => setSrc('')); }, [text]);
-  return src ? <img className="qr" src={src} alt="" width={110} height={110} /> : null;
+  useEffect(() => {
+    QRCode.toString(text, { type: 'svg', margin: 3, errorCorrectionLevel: 'M', color: { dark: '#000000', light: '#ffffff' } })
+      .then((svg) => setSrc(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`)).catch(() => setSrc(''));
+  }, [text]);
+  return src ? <img className="qr" src={src} alt="" data-qr={text} width={120} height={120} /> : null;
 }
 
 function MeasureTable({ c, garment }: { c: Customer; garment: string }) {
@@ -35,7 +39,7 @@ function MeasureTable({ c, garment }: { c: Customer; garment: string }) {
 }
 
 export function ReceiptSlip({ o }: { o: Order }) {
-  const { data } = useStore();
+  const { data, demo } = useStore();
   const { lang, t } = useLang();
   const s = data.shop;
   const c = data.customers.find((x) => x.id === o.customer_id);
@@ -71,7 +75,7 @@ export function ReceiptSlip({ o }: { o: Order }) {
         <tr className="big"><td>{t('balance')}</td><td className="r">{rs(orderDue(o, data.payments))}</td></tr>
       </tbody></table>
       {s.settings.slipShowQr && (
-        <div className="qrbox"><Qr text={trackUrl(publicOrigin(), o.track_code)} /><span className="muted">{t('slip_scan')}</span></div>
+        <div className="qrbox"><Qr text={orderTrackUrl(publicOrigin(), o, c, s, data.payments, demo)} /><span className="muted">{t('slip_scan')}</span></div>
       )}
       <hr />
       <div className="c muted">{s.slip_note}</div>

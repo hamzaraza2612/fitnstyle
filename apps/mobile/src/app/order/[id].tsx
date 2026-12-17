@@ -31,7 +31,7 @@ export default function OrderScreen() {
     const a = Math.round(Number(amt || due));
     if (a > 0) { await st.addPayment(o.id, a, method); setAmt(''); }
   };
-  const slip = async (share: boolean) => printOrShare(await receiptHtml(data, o, lang), share);
+  const slip = async (share: boolean) => printOrShare(await receiptHtml(data, o, lang, st.demo), share);
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
@@ -85,7 +85,7 @@ export default function OrderScreen() {
                 <TextInput value={amt} onChangeText={(v) => setAmt(v.replace(/[^\d]/g, ''))} placeholder={String(due)} keyboardType="number-pad" style={[s.input, { flex: 1, minWidth: 0 }]} />
                 <Btn primary title={t('take_payment')} onPress={pay} style={{ flexShrink: 0, paddingHorizontal: 12 }} />
               </View>
-              <Pressable onPress={() => Linking.openURL(waLink(c.phone, buildWaMessage('due', o, c, data.shop, data.payments, SITE_URL, lang)))} style={{ marginTop: 8 }}>
+              <Pressable onPress={() => Linking.openURL(waLink(c.phone, buildWaMessage('due', o, c, data.shop, data.payments, SITE_URL, lang, st.demo)))} style={{ marginTop: 8 }}>
                 <T style={{ color: C.ink, fontWeight: '700' }}>{t('send_reminder')}</T>
               </Pressable>
             </>
@@ -104,7 +104,7 @@ export default function OrderScreen() {
       </Card>
 
       <View style={{ gap: 10 }}>
-        <Btn color={C.wa} title={t('whatsapp')} onPress={() => Linking.openURL(waLink(c.phone, buildWaMessage(waKindFor(o), o, c, data.shop, data.payments, SITE_URL, lang)))} />
+        <Btn color={C.wa} title={t('whatsapp')} onPress={() => Linking.openURL(waLink(c.phone, buildWaMessage(waKindFor(o), o, c, data.shop, data.payments, SITE_URL, lang, st.demo)))} />
         <View style={{ flexDirection: d.row, gap: 10 }}>
           <Btn title={t('print')} onPress={() => slip(false)} style={{ flex: 1 }} />
           <Btn title={t('receipt_slip') + ' PDF'} onPress={() => slip(true)} style={{ flex: 1 }} />

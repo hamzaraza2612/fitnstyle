@@ -218,6 +218,16 @@ await step('tracking page', async () => {
   const demoCode = await page.evaluate(() => JSON.parse(localStorage.getItem('fns-demo-v1')).orders.find((o) => o.status === 'ready').track_code);
   await page.goto(`${BASE}/t/${demoCode}`); await page.waitForSelector('.tsteps', { timeout: 15000 });
   ok((await page.locator('.auth-in').innerText()).includes('Al-Noor Tailors'), 'demo order QR opens its tracking page on a live server');
+  // ...and on the customer's phone, which has never opened the demo: the QR link carries the details.
+  await page.goto(`${BASE}/app`); await page.waitForSelector('.row');
+  await page.locator('.row').first().click(); await page.waitForSelector('.sheet');
+  await page.locator('.sheet button:has-text("Receipt")').first().click(); await page.waitForSelector('.slip .qr');
+  const link = await page.locator('.slip .qr').first().getAttribute('data-qr');
+  ok(/\/t\/[a-z0-9]+#d=/.test(link || ''), 'demo slip QR carries the order details', link || '');
+  const phone = await newPage({ viewport: { width: 390, height: 844 } });
+  await phone.page.goto(link); await phone.page.waitForSelector('.tsteps', { timeout: 15000 });
+  ok((await phone.page.locator('.auth-in').innerText()).includes('Al-Noor Tailors'), 'demo slip QR opens on another phone');
+  await phone.ctx.close();
   await ctx.close();
 });
 

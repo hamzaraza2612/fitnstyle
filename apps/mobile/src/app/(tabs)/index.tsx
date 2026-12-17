@@ -48,7 +48,7 @@ export default function Home() {
                 <T style={{ fontWeight: '700' }}>{c.name} #{o.no}</T>
                 <T style={{ color: C.muted, fontSize: 13 }} numberOfLines={1}>{itemsSummary(o, data.shop.settings.garments, lang)}</T>
               </Pressable>
-              <Btn title={t('whatsapp')} color={C.wa} onPress={() => Linking.openURL(waLink(c.phone, buildWaMessage('ready', o, c, data.shop, data.payments, SITE_URL, lang)))} />
+              <Btn title={t('whatsapp')} color={C.wa} onPress={() => Linking.openURL(waLink(c.phone, buildWaMessage('ready', o, c, data.shop, data.payments, SITE_URL, lang, demo)))} />
             </View>
           );
         }) : <T style={s.empty}>{t('dash_none_ready')}</T>}
