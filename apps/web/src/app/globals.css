@@ -808,3 +808,58 @@ html[lang="en"] .langswitch button[lang="ur"] { font-family: "Noto Naskh Arabic"
 @media (max-width: 520px) { .agrid { grid-template-columns: 1fr; } }
 .aform input[type="checkbox"] { width: 18px; height: 18px; flex: none; }
 .aform .agrid > .check { grid-column: 1 / -1; }
+
+/* =================================================================== colour story
+   Only the brand's own family: navy shades, gold, champagne and cream, alternating dark and light. */
+.site {
+  --deep: #0A1325; --deep-2: #101D3A; --deep-3: #16264A;
+  --cream: #FBF7EE; --champagne: #F4E8CC; --gold-ink: #8A5E0E;
+}
+.site .light {
+  --text: #14182A; --muted: #5B6275; --surface: #FFFFFF; --surface-2: #F6F0E2; --line: #E8DDC4; --ink: var(--gold-ink);
+  color: var(--text); background: var(--cream); border-block: 0;
+}
+.site .light .s-h2, .site .light h3 { color: var(--deep); }
+.site .light .lead, .site .light .s-feat p { color: #4A5368; }
+.site .light .s-eyebrow { color: var(--gold-ink); }
+.site .light .s-eyebrow span { background: var(--gold-ink); }
+.site .light .btn.outline { border-color: var(--deep); color: var(--deep); }
+.site .light .btn.outline:hover { background: rgba(10,19,37,.06); }
+.site .light .period button[aria-pressed="false"] .save { background: var(--champagne); color: var(--gold-ink); }
+
+/* dark sections: three related navy tones with a soft gold glow */
+.s-journey, .s-sand, .s-faqsec { border: 0; }
+.s-journey { background: radial-gradient(60% 80% at 50% 0%, rgba(242,201,110,.10), transparent 70%), var(--deep-2); }
+.s-journey .s-steps .dot { box-shadow: 0 0 0 6px var(--deep-2), 0 0 22px rgba(242,201,110,.4); }
+.s-journey .s-steps .last .dot { background: var(--deep-2); }
+.s-craft { background: radial-gradient(55% 80% at 85% 40%, rgba(242,201,110,.14), transparent 70%), linear-gradient(135deg, var(--deep-3), var(--deep)); }
+.s-sand { background: var(--deep-2); }
+.s-faqsec { background: var(--deep); }
+
+/* champagne bands at the top and bottom */
+.s-strip { background: var(--champagne); border: 0; }
+.s-strip-in > div { border-inline-start-color: rgba(138,94,14,.35); }
+.s-strip b { color: var(--deep); }
+.s-strip span { color: #6B5A3A; }
+.s-final { background: radial-gradient(60% 90% at 50% 0%, #FFF6DF, transparent 70%), var(--champagne); border: 0; }
+.s-final h2 { color: var(--deep); }
+.s-final p { color: #5A4B2E; }
+.s-final .btn.outline { border-color: var(--deep); color: var(--deep); }
+
+/* light sections */
+.s-live .live-win { box-shadow: 0 0 0 10px var(--deep), 0 0 0 11px rgba(242,201,110,.6), 0 40px 80px rgba(10,19,37,.25); }
+.s-features .s-feat { background: #FFFFFF; border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(10,19,37,.06); position: relative; overflow: hidden; }
+.s-features .s-feat::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 3px; background: var(--gold-grad); }
+.s-features .s-feat:hover { border-color: #DCCBA2; box-shadow: 0 24px 50px rgba(10,19,37,.1); }
+.s-features .s-feat-ic { border: 0; background: var(--deep); color: #F2C96E; }
+.s-video { background: linear-gradient(180deg, var(--cream), var(--champagne)); }
+.s-pricing { background: var(--cream); }
+.site .s-pricing .plan { background: #FFFFFF; border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(10,19,37,.06); }
+.site .s-pricing .plan h3 { color: var(--gold-ink); }
+.site .s-pricing .plan.hl {
+  --text: #FEFAF1; --muted: #A3ABBF; --line: #26324F;
+  background: linear-gradient(180deg, var(--deep-3), var(--deep)); color: #FEFAF1; border: 1px solid #E9B949;
+  box-shadow: 0 0 0 5px rgba(242,201,110,.2), 0 30px 70px rgba(10,19,37,.3);
+}
+.site .s-pricing .plan.hl h3 { color: #F2C96E; }
+.site .s-pricing .period { background: #FFFFFF; border-color: var(--line); }

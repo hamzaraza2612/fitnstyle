@@ -91,7 +91,7 @@ export function Home() {
         </div>
       </section>
 
-      <section className="s-sec s-live">
+      <section className="s-sec s-live light">
         <div className="s-wrap s-live-in">
           <div>
             <p className="s-eyebrow"><span />{s('live_kicker')}</p>
@@ -119,7 +119,7 @@ export function Home() {
         </div>
       </section>
 
-      <section id="features" className="s-sec">
+      <section id="features" className="s-sec s-features light">
         <div className="s-wrap">
           <h2 className="s-h2 c">{s('feat_title')}</h2>
           <p className="lead c">{s('feat_sub')}</p>
@@ -144,7 +144,7 @@ export function Home() {
         </div>
       </section>
 
-      <section id="video" className="s-sec s-video">
+      <section id="video" className="s-sec s-video light">
         <div className="s-wrap s-video-in">
           <div>
             <p className="s-eyebrow"><span />FitNStyle</p>
@@ -160,7 +160,7 @@ export function Home() {
         </div>
       </section>
 
-      <section className="s-sec">
+      <section className="s-sec s-sand">
         <div className="s-wrap s-two">
           <div className="s-two-copy">
             <h2 className="s-h2">{s('urdu_title')}</h2><p className="lead">{s('urdu_sub')}</p>
@@ -173,7 +173,7 @@ export function Home() {
         </div>
       </section>
 
-      <section id="pricing" className="s-sec s-pricing">
+      <section id="pricing" className="s-sec s-pricing light">
         <div className="s-wrap">
           <h2 className="s-h2 c">{s('pricing_title')}</h2>
           <p className="lead c">{s('pricing_sub')}</p>
@@ -182,7 +182,7 @@ export function Home() {
         </div>
       </section>
 
-      <section id="faq" className="s-sec">
+      <section id="faq" className="s-sec s-faqsec">
         <div className="s-wrap s-faq">
           <h2 className="s-h2">{s('faq_title')}</h2>
           <div>{qs.map(([q, a]) => <details key={q}><summary>{s(q)}</summary><p>{s(a)}</p></details>)}</div>
