@@ -10,6 +10,7 @@ export const DEFAULT_GARMENTS: GarmentType[] = [
       f('k_len', 'Kameez length', 'قمیض لمبائی'), f('teera', 'Shoulder (teera)', 'تیرا'), f('bazu', 'Sleeve', 'بازو'),
       f('chest', 'Chest', 'چھاتی'), f('kamar', 'Waist', 'کمر'), f('ghera', 'Hem (ghera)', 'گھیرا'),
       f('gala', 'Collar (gala)', 'گلا'), f('s_len', 'Shalwar length', 'شلوار لمبائی'), f('paincha', 'Paincha', 'پائنچہ'),
+      f('hip', 'Hip', 'ہپ'), f('patti', 'Front patti', 'پٹی'), f('cuff', 'Cuff', 'کف'), f('asan', 'Asan (crotch)', 'آسن'), f('belt', 'Shalwar belt', 'شلوار بیلٹ'),
     ],
     chips: [
       c('Ban collar', 'بین کالر'), c('Shirt collar', 'شرٹ کالر'), c('Round neck', 'گول گلا'), c('Round cuff', 'گول کف'),
@@ -26,6 +27,16 @@ export const DEFAULT_GARMENTS: GarmentType[] = [
       f('thigh', 'Thigh', 'ران'), f('bottom', 'Bottom', 'موری'),
     ],
     chips: [c('Slim fit', 'سلم فٹ'), c('Regular fit', 'ریگولر فٹ'), c('Full sleeve', 'پوری بازو'), c('Half sleeve', 'آدھی بازو'), c('Pleats', 'پلیٹس'), c('No pleats', 'بغیر پلیٹس')],
+  },
+  {
+    key: 'suit', en: 'Coat Pant Suit', ur: 'کوٹ پینٹ سوٹ', rate: 12000, active: true,
+    fields: [
+      f('j_len', 'Jacket length', 'کوٹ لمبائی'), f('teera', 'Shoulder', 'تیرا'), f('cross_back', 'Cross back', 'کمر چوڑائی'), f('half_back', 'Half back', 'آدھی کمر'),
+      f('bazu', 'Sleeve', 'بازو'), f('bicep', 'Bicep', 'ڈولا'), f('chest', 'Chest', 'چھاتی'), f('kamar', 'Waist', 'کمر'), f('hip', 'Hip', 'ہپ'),
+      f('p_kamar', 'Trouser waist', 'پینٹ کمر'), f('inseam', 'Inseam', 'اندرونی لمبائی'), f('outseam', 'Outseam', 'بیرونی لمبائی'),
+      f('thigh', 'Thigh', 'ران'), f('knee', 'Knee', 'گھٹنا'), f('bottom', 'Bottom', 'موری'),
+    ],
+    chips: [c('2 piece', '2 پیس'), c('3 piece', '3 پیس'), c('Single breasted', 'سنگل بریسٹ'), c('Double breasted', 'ڈبل بریسٹ'), c('Notch lapel', 'نوچ لیپل'), c('Peak lapel', 'پیک لیپل'), c('Side vents', 'سائیڈ چاک')],
   },
   {
     key: 'wc', en: 'Waistcoat', ur: 'واسکٹ', rate: 3500, active: true,
@@ -67,6 +78,37 @@ export function defaultSettings(): ShopSettings {
     slipShowQr: true,
     slipKarigarCopy: true,
   };
+}
+
+/**
+ * Adds measurement points and garments introduced after a shop was created, so older shops get them too.
+ * New garments arrive switched off; the shop turns them on in Settings.
+ */
+export function withDefaultGarments(list: GarmentType[]): GarmentType[] {
+  const out = list.map((g) => {
+    const d = DEFAULT_GARMENTS.find((x) => x.key === g.key);
+    if (!d) return g;
+    const have = new Set(g.fields.map((x) => x.key));
+    const add = d.fields.filter((x) => !have.has(x.key));
+    return add.length ? { ...g, fields: [...g.fields, ...add] } : g;
+  });
+  for (const d of DEFAULT_GARMENTS) if (!out.some((g) => g.key === d.key)) out.push({ ...JSON.parse(JSON.stringify(d)), active: false });
+  return out;
+}
+
+/** Measurement shown in the shop's unit. Values are kept in inches. */
+export function showMeasure(v: string | undefined, unit: 'in' | 'cm' = 'in'): string {
+  if (v == null || v === '') return '';
+  if (unit !== 'cm') return v;
+  const n = Number(v);
+  return Number.isFinite(n) ? String(Math.round(n * 2.54 * 10) / 10) : v;
+}
+
+/** A value typed in the shop's unit, turned back into inches for saving. */
+export function saveMeasure(v: string, unit: 'in' | 'cm' = 'in'): string {
+  if (unit !== 'cm' || v.trim() === '') return v;
+  const n = Number(v);
+  return Number.isFinite(n) ? String(Math.round((n / 2.54) * 100) / 100) : v;
 }
 
 export function garmentOf(list: GarmentType[], key: string): GarmentType {

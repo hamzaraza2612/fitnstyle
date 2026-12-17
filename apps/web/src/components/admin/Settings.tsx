@@ -61,6 +61,16 @@ export function Settings() {
       </section>
 
       <section className="panel">
+        <div className="panel-head"><h2>Free plan</h2></div>
+        <div className="panel-body agrid">
+          <label className="check"><input type="checkbox" checked={s.free_plan.on} onChange={(e) => setS({ ...s, free_plan: { ...s.free_plan, on: e.target.checked } })} /> Shops keep working for free after the trial, with small limits</label>
+          <div className="field"><label htmlFor="st-fc">Customers allowed on the free plan</label><input id="st-fc" inputMode="numeric" value={s.free_plan.max_customers} onChange={(e) => setS({ ...s, free_plan: { ...s.free_plan, max_customers: Number(e.target.value) || 0 } })} /></div>
+          <div className="field"><label htmlFor="st-fo">Orders a month on the free plan</label><input id="st-fo" inputMode="numeric" value={s.free_plan.max_orders} onChange={(e) => setS({ ...s, free_plan: { ...s.free_plan, max_orders: Number(e.target.value) || 0 } })} /></div>
+          <span className="hint">Turned off, shops whose trial or plan has ended can only view their data until they pay.</span>
+        </div>
+      </section>
+
+      <section className="panel">
         <div className="panel-head"><h2>Announcement to every shop</h2></div>
         <div className="panel-body">
           <label className="check"><input type="checkbox" checked={s.announcement.on} onChange={(e) => setS({ ...s, announcement: { ...s.announcement, on: e.target.checked } })} /> Show this message at the top of the app for all shops</label>

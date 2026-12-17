@@ -1,4 +1,4 @@
-import type { Customer, GarmentType, Lang, Order, OrderStatus, Payment } from './types';
+import type { Customer, GarmentType, Karigar, KarigarEntry, Lang, Order, OrderStatus, Payment, PayMethod } from './types';
 import { STATUSES } from './types';
 import { garmentOf } from './garments';
 
@@ -9,8 +9,8 @@ export function todayISO(d = new Date()): string {
   const dd = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${dd}`;
 }
-export function addDaysISO(n: number, from = new Date()): string {
-  const d = new Date(from);
+export function addDaysISO(n: number, from: Date | string = new Date()): string {
+  const d = typeof from === 'string' ? parseISO(from) : new Date(from);
   d.setHours(12, 0, 0, 0);
   d.setDate(d.getDate() + n);
   return todayISO(d);
@@ -117,4 +117,75 @@ export function waLink(phone: string, text: string): string {
 }
 export function fillTemplate(tpl: string, vars: Record<string, string | number>): string {
   return tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+}
+
+/* ------------------------------------------------------------------ family, wages, cash drawer */
+
+/** Measurements for one family member ('' = the customer). */
+export function measurementsFor(c: Pick<Customer, 'measurements' | 'family'> | null | undefined, member?: string): Customer['measurements'] {
+  if (!c) return {};
+  if (!member) return c.measurements || {};
+  return c.family?.find((m) => m.id === member)?.measurements || {};
+}
+
+/** Name to print for a piece: the family member's name, or the customer's. */
+export function memberName(c: Pick<Customer, 'name' | 'family'> | null | undefined, member?: string): string {
+  if (!c) return '';
+  const m = member ? c.family?.find((x) => x.id === member) : null;
+  return m ? m.name : c.name;
+}
+
+/**
+ * What a karigar earned, took and was paid in a period, and what the shop still owes.
+ * Piece-rate karigar earn per finished piece; salaried karigar earn their monthly salary.
+ */
+export function karigarWages(
+  k: Pick<Karigar, 'id' | 'rates' | 'wage_type' | 'salary'>, orders: Order[], ledger: KarigarEntry[], r: { start: string; end: string },
+) {
+  const s = karigarStats(k.id, orders, k.rates, r);
+  const earned = k.wage_type === 'monthly' ? salaryFor(Number(k.salary || 0), r) : s.pay;
+  const mine = ledger.filter((e) => e.karigar_id === k.id && inRange(e.on_date, r));
+  const advances = mine.filter((e) => e.kind === 'advance').reduce((a, e) => a + Number(e.amount), 0);
+  const paid = mine.filter((e) => e.kind === 'payout').reduce((a, e) => a + Number(e.amount), 0);
+  return { ...s, earned, advances, paid, net: earned - advances - paid };
+}
+
+/** Salary for a period: whole calendar months count in full, anything else by days (30 to a month). */
+export function salaryFor(salary: number, r: { start: string; end: string }): number {
+  const a = parseISO(r.start), b = parseISO(r.end);
+  const lastDay = new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate();
+  if (a.getDate() === 1 && b.getDate() === lastDay) {
+    return salary * ((b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + 1);
+  }
+  const days = Math.round((b.getTime() - a.getTime()) / 864e5) + 1;
+  return Math.round((salary * days) / 30);
+}
+
+export function fmtMonth(s: string, lang: Lang = 'en'): string {
+  return parseISO(s).toLocaleDateString(lang === 'ur' ? 'ur-PK' : 'en-GB', { month: 'long', year: 'numeric' });
+}
+
+/** Money received in a period, split by payment method and by advance vs. final payment. */
+export function collections(payments: Payment[], orders: Order[], r: { start: string; end: string }) {
+  const byOrder = new Map(orders.map((o) => [o.id, o]));
+  const methods: Record<PayMethod, number> = { cash: 0, jazzcash: 0, easypaisa: 0, bank: 0 };
+  let advance = 0, final = 0, total = 0;
+  const list = payments.filter((p) => inRange(p.paid_on, r)).sort((a, b) => (a.paid_on < b.paid_on ? 1 : -1));
+  for (const p of list) {
+    methods[p.method] = (methods[p.method] || 0) + Number(p.amount);
+    total += Number(p.amount);
+    const o = byOrder.get(p.order_id);
+    if (o && o.delivered_at && o.delivered_at <= p.paid_on) final += Number(p.amount); else advance += Number(p.amount);
+  }
+  return { total, advance, final, methods, list };
+}
+
+/** A date range ending today: 'today', 'week' (last 7 days), 'month' (this month) or 'year'. */
+export function quickRange(k: 'today' | 'week' | 'month' | 'year'): { start: string; end: string } {
+  const end = todayISO();
+  if (k === 'today') return { start: end, end };
+  if (k === 'week') return { start: addDaysISO(-6), end };
+  const d = new Date();
+  if (k === 'month') return { start: todayISO(new Date(d.getFullYear(), d.getMonth(), 1)), end };
+  return { start: todayISO(new Date(d.getFullYear(), 0, 1)), end };
 }

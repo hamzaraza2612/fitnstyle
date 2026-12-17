@@ -73,8 +73,8 @@ await as(A, `insert into expenses (shop_id,amount) values ('${shopA}',500)`);
 ok((await as(S, `select count(*)::int as n from expenses`))[0].n === 0, 'staff cannot see expenses');
 const sd = await as(S, `delete from orders where id='${o1.id}' returning id`);
 ok(Array.isArray(sd) && sd.length === 0, 'staff cannot delete orders');
-// expiry -> read only
-await db.exec(`reset role; update shops set trial_ends_at = now() - interval '1 day', paid_until = null where id='${shopA}'`);
+// expiry -> read only (with the free plan switched off)
+await db.exec(`reset role; update platform_settings set data = '{"free_plan":{"on":false}}' where id = 1; update shops set trial_ends_at = now() - interval '1 day', paid_until = null where id='${shopA}'`);
 const ro = await as(A, `insert into customers (shop_id,name) values ('${shopA}','late')`);
 ok(ro.error, 'expired shop cannot write');
 ok((await as(A, `select count(*)::int as n from customers`))[0].n === 1, 'expired shop can still read');
@@ -142,3 +142,74 @@ const log = await as(B, `select * from public.admin_list_audit()`);
 ok(Array.isArray(log) && ['view_shop', 'edit_shop', 'edit_user', 'set_password', 'confirm_payment', 'save_settings'].every((a) => log.some((l) => l.action === a)), 'every admin action is in the activity log');
 ok((await as(A, `select * from public.admin_list_audit()`)).error, 'non-admin cannot read the activity log');
 
+
+// ---------------------------------------------------------------- workshop update
+const K = '44444444-4444-4444-4444-444444444444';
+await sysq(`insert into auth.users (id,email,raw_user_meta_data) values ('${K}','karigar@x.pk','{"full_name":"Ustad"}')`);
+await sysq(`update shops set plan='plus', paid_until=now()+interval '30 days', suspended=false where id='${shopA}'`);
+// family profiles, measurement history, email, rush orders
+const fam = await as(A, `update customers set family='[{"id":"m1","name":"Daniyal","relation":"son","measurements":{"sk":{"chest":"30"}}}]', measure_log='[{"at":"2026-12-01","member":"","garment":"sk","values":{"chest":"41"}}]', email='ahmed@x.pk' where id='${cA}' returning family, email`);
+ok(Array.isArray(fam) && fam[0].family[0].name === 'Daniyal' && fam[0].email === 'ahmed@x.pk', 'customer keeps family members, history and email');
+const ur = (await as(A, `insert into orders (shop_id,no,customer_id,items,delivery_date,urgent) values ('${shopA}',0,'${cA}','[{"garment":"sk","qty":1,"rate":1500,"member":"m1"}]',current_date+3,true) returning id, urgent`))[0];
+ok(ur.urgent === true, 'orders can be marked rush');
+// karigar wages and ledger
+const k1 = (await as(A, `insert into karigars (shop_id,name,rates,skill,wage_type,salary) values ('${shopA}','Ustad Rafiq','{"sk":450}','stitching','piece',0) returning id`))[0].id;
+ok(!!k1, 'owner adds a karigar with skill and wage type');
+ok(Array.isArray(await as(A, `insert into karigar_ledger (shop_id,karigar_id,kind,amount,note) values ('${shopA}','${k1}','advance',2000,'Eid') returning id`)), 'owner records a karigar advance');
+ok((await as(S, `insert into karigar_ledger (shop_id,karigar_id,kind,amount) values ('${shopA}','${k1}','payout',100)`)).error, 'staff cannot change karigar money');
+// karigar login sees only their own work
+await as(A, `update orders set karigar_id='${k1}' where id='${ur.id}'`);
+const cOther = (await as(A, `insert into customers (shop_id,name,phone) values ('${shopA}','Zahid','0333') returning id`))[0].id;
+await as(A, `insert into shop_invites (shop_id,email,role,karigar_id) values ('${shopA}','karigar@x.pk','karigar','${k1}')`);
+ok((await as(K, `select public.accept_invites() as n`))[0].n === 1, 'karigar accepts an invite');
+ok((await as(K, `select public.my_karigar('${shopA}') as k`))[0].k === k1, 'karigar login is linked to the karigar record');
+const ko = await as(K, `select id from orders`);
+ok(Array.isArray(ko) && ko.length === 1 && ko[0].id === ur.id, 'karigar sees only orders given to them');
+const kc = await as(K, `select id from customers`);
+ok(Array.isArray(kc) && kc.length === 1 && kc[0].id === cA && !kc.some((c) => c.id === cOther), 'karigar sees only the customers of their orders');
+ok((await as(K, `select count(*)::int as n from payments`))[0].n === 0, 'karigar cannot see payments');
+ok((await as(K, `select count(*)::int as n from karigars`))[0].n === 1, 'karigar sees only their own karigar record');
+ok(Array.isArray(await as(K, `update orders set status='ready' where id='${ur.id}' returning id`)), 'karigar marks their work ready');
+ok((await as(K, `update orders set status='delivered' where id='${ur.id}'`)).error, 'karigar cannot mark an order delivered');
+ok((await as(K, `update orders set items='[]' where id='${ur.id}'`)).error, 'karigar cannot change the order');
+ok((await as(K, `insert into orders (shop_id,no,customer_id,items,delivery_date) values ('${shopA}',0,'${cA}','[]',current_date)`)).error, 'karigar cannot book orders');
+// inventory and point of sale
+const it = (await as(A, `insert into inventory_items (shop_id,name,category,unit,qty,cost,price) values ('${shopA}','Wash n wear white','fabric','meter',10,400,650) returning id`))[0].id;
+const sale = (await as(S, `insert into sales (shop_id,items,method) values ('${shopA}','[{"item_id":"${it}","name":"Wash n wear white","qty":3,"price":650}]','cash') returning id, no, total`))[0];
+ok(sale.no === 1 && Number(sale.total) === 1950, 'staff makes a sale with its own number and total');
+ok(Number((await sysq(`select qty from inventory_items where id='${it}'`)).rows[0].qty) === 7, 'a sale takes the stock out');
+await as(A, `delete from sales where id='${sale.id}'`);
+ok(Number((await sysq(`select qty from inventory_items where id='${it}'`)).rows[0].qty) === 10, 'deleting a sale puts the stock back');
+await as(A, `insert into stock_moves (shop_id,item_id,qty,reason) values ('${shopA}','${it}',5,'purchase')`);
+ok(Number((await sysq(`select qty from inventory_items where id='${it}'`)).rows[0].qty) === 15, 'a purchase adds stock');
+ok((await as(K, `select count(*)::int as n from inventory_items`))[0].n === 0, 'karigar cannot see inventory');
+ok((await as(B, `select count(*)::int as n from sales where shop_id='${shopA}'`))[0].n === 0, 'other shops cannot see sales');
+// free plan
+await sysq(`update platform_settings set data = jsonb_set(data, '{free_plan}', '{"on":true,"max_customers":2,"max_orders":1}') where id=1`);
+await sysq(`update shops set trial_ends_at = now() - interval '1 day', paid_until = null, suspended=false where id='${shopB}'`);
+ok((await as(B, `select public.effective_plan('${shopB}') as p`))[0].p === 'free', 'an expired shop falls back to the free plan');
+const nB = (await sysq(`select count(*)::int as n from customers where shop_id='${shopB}'`)).rows[0].n;
+for (let i = nB; i < 2; i++) await as(B, `insert into customers (shop_id,name) values ('${shopB}','free ${i}')`);
+ok((await as(B, `insert into customers (shop_id,name) values ('${shopB}','one too many')`)).error?.includes('CUSTOMER_LIMIT'), 'free plan customer limit');
+await sysq(`delete from orders where shop_id='${shopB}' and created_at >= date_trunc('month', now())`);
+await as(B, `insert into orders (shop_id,no,customer_id,items,delivery_date) values ('${shopB}',0,'${cB}','[]',current_date)`);
+ok((await as(B, `insert into orders (shop_id,no,customer_id,items,delivery_date) values ('${shopB}',0,'${cB}','[]',current_date)`)).error?.includes('ORDER_LIMIT'), 'free plan order limit');
+await sysq(`update platform_settings set data = jsonb_set(data, '{free_plan}', '{"on":false}') where id=1`);
+ok((await as(B, `insert into customers (shop_id,name) values ('${shopB}','after free off')`)).error, 'with the free plan off an expired shop is read-only');
+// backup restore
+const bk = { customers: [{ id: '55555555-5555-5555-5555-555555555555', name: 'Restored Rizwan', phone: '0345', measurements: { sk: { chest: '44' } } }],
+  orders: [{ id: '66666666-6666-6666-6666-666666666666', no: 5001, customer_id: '55555555-5555-5555-5555-555555555555', items: [{ garment: 'sk', qty: 1, rate: 2000 }], booking_date: '2026-12-01', delivery_date: '2026-12-10', status: 'ready' }],
+  payments: [{ id: '77777777-7777-7777-7777-777777777777', order_id: '66666666-6666-6666-6666-666666666666', amount: 500, method: 'cash', paid_on: '2026-12-01' }] };
+const rs1 = (await as(A, `select public.restore_backup('${shopA}', $1, false) as r`, [JSON.stringify(bk)]))[0].r;
+ok(rs1.customers === 1 && rs1.orders === 1 && rs1.payments === 1 && (await sysq(`select no from orders where id='66666666-6666-6666-6666-666666666666'`)).rows[0].no === 5001, 'owner restores a backup and keeps order numbers');
+const nxt = (await as(A, `insert into orders (shop_id,no,customer_id,items,delivery_date) values ('${shopA}',0,'${cA}','[]',current_date) returning no`))[0].no;
+ok(nxt === 5002, 'order numbers continue after the restored ones');
+ok((await as(S, `select public.restore_backup('${shopA}', $1, false)`, [JSON.stringify(bk)])).error, 'only the owner can restore');
+const steal = { customers: [{ id: cA, name: 'Overwritten', phone: '' }] };
+await sysq(`update shops set paid_until=now()+interval '30 days' where id='${shopB}'`);
+await as(B, `select public.restore_backup('${shopB}', $1, false)`, [JSON.stringify(steal)]);
+ok((await sysq(`select name, shop_id from customers where id='${cA}'`)).rows[0].shop_id === shopA && (await sysq(`select name from customers where id='${cA}'`)).rows[0].name === 'Ahmed', 'a backup can never overwrite another shop');
+// branches
+await as(A, `select public.create_shop('Ali Tailors Branch 2','0300','Multan','{}'::jsonb)`);
+const br = await as(A, `select * from public.my_branches()`);
+ok(Array.isArray(br) && br.length >= 2 && br.some((x) => x.name === 'Ali Tailors Branch 2'), 'owner sees all branches with figures');

@@ -26,8 +26,18 @@ Tailor shop management SaaS for Pakistan, in English and Urdu. Website, multi-sh
 - Karigar per-piece rates and monthly pay, expenses, monthly reports with net figure
 - Staff accounts with roles (owner, manager, staff), invites by email
 - English/Urdu switch with full right-to-left layout and Nastaliq font
-- CSV/JSON export and backup
-- Plans: 14-day trial, Starter Rs 999, Pro Rs 1,999, Shop Plus Rs 2,999 per month (yearly = 10 months); read-only when a plan ends
+- Family profiles (son, brother… with their own sizes), measurement history, inch / cm switch, search by any part of the mobile number
+- Rush orders, delivery presets (+3 / +7 / +14 days), dashboard with today's bookings and collection (advance vs final), production and market balance
+- Cash drawer report by payment method for any dates
+- Karigar skills, per-piece or monthly salary, advances and payouts, printable job sheet; karigar logins that see only their own work
+- 80mm and 58mm slips with barcode, A4 invoice
+- Stock (fabric, accessories, ready items) and counter sales with receipt
+- Several branches under one login
+- Offline mode: the app opens and keeps working without internet, then syncs
+- Mobile number + 6-digit PIN login (locks after 5 wrong PINs)
+- Full backup and restore, Excel/CSV customer import, CSV export, order emails over SMTP
+- Plans: free plan (30 customers / 30 orders a month), 14-day trial, Starter Rs 999, Pro Rs 1,999, Shop Plus Rs 2,999 per month (yearly = 10 months)
+- Roadmap and the planned next phase: [docs/ROADMAP.md](docs/ROADMAP.md)
 - `/demo`: a sample shop for visitors to try, kept only in their own browser. Real shops are always stored in Postgres.
 
 ## Run with Docker (recommended)

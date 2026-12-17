@@ -4,7 +4,7 @@ export type OrderStatus = 'booked' | 'cutting' | 'stitching' | 'ready' | 'delive
 export const STATUSES: OrderStatus[] = ['booked', 'cutting', 'stitching', 'ready', 'delivered'];
 
 export type PlanKey = 'trial' | 'starter' | 'pro' | 'plus';
-export type Role = 'owner' | 'manager' | 'staff';
+export type Role = 'owner' | 'manager' | 'staff' | 'karigar';
 export type PayMethod = 'cash' | 'jazzcash' | 'easypaisa' | 'bank';
 
 export interface MeasureField {
@@ -35,6 +35,14 @@ export interface ShopSettings {
   wa: WaTemplates;
   slipShowQr: boolean;
   slipKarigarCopy: boolean;
+  /** Measurements are stored in inches; 'cm' shows and takes them in centimetres. */
+  unit?: 'in' | 'cm';
+  /** Thermal paper width for slips. */
+  slipSize?: '80' | '58';
+  /** Barcode with the order number on slips. */
+  slipBarcode?: boolean;
+  /** Email customers (who have an email) when an order is booked and when it is ready. */
+  emailNotify?: boolean;
 }
 
 export interface Shop {
@@ -53,6 +61,22 @@ export interface Shop {
 
 export type Measurements = Record<string, Record<string, string>>;
 
+/** Someone the customer orders for: a son, brother, father… with their own measurements. */
+export interface FamilyMember {
+  id: string;
+  name: string;
+  relation: string;
+  measurements: Measurements;
+}
+
+/** An earlier set of measurements, kept when they change. member '' is the customer. */
+export interface MeasureLogEntry {
+  at: string;
+  member: string;
+  garment: string;
+  values: Record<string, string>;
+}
+
 export interface Customer {
   id: string;
   name: string;
@@ -60,8 +84,14 @@ export interface Customer {
   address: string;
   notes: string;
   measurements: Measurements;
+  family?: FamilyMember[];
+  measure_log?: MeasureLogEntry[];
+  email?: string;
   created_at: string;
 }
+
+export type KarigarSkill = 'cutting' | 'stitching' | 'finishing' | 'pressing' | 'embroidery' | 'alteration';
+export const KARIGAR_SKILLS: KarigarSkill[] = ['cutting', 'stitching', 'finishing', 'pressing', 'embroidery', 'alteration'];
 
 export interface Karigar {
   id: string;
@@ -69,6 +99,49 @@ export interface Karigar {
   phone: string;
   rates: Record<string, number>;
   active: boolean;
+  skill?: KarigarSkill;
+  /** 'piece' = paid per piece from rates; 'monthly' = fixed salary. */
+  wage_type?: 'piece' | 'monthly';
+  salary?: number;
+  user_id?: string | null;
+}
+
+/** Money given to a karigar: an advance (taken out of wages) or a wage payout. */
+export interface KarigarEntry {
+  id: string;
+  karigar_id: string;
+  kind: 'advance' | 'payout';
+  amount: number;
+  on_date: string;
+  note: string;
+}
+
+export interface InventoryItem {
+  id: string;
+  name: string;
+  category: 'fabric' | 'accessory' | 'ready' | 'other';
+  unit: 'meter' | 'yard' | 'piece' | 'set';
+  sku: string;
+  qty: number;
+  cost: number;
+  price: number;
+  low_at: number;
+  active: boolean;
+}
+
+export interface SaleLine { item_id: string | null; name: string; qty: number; price: number }
+
+export interface Sale {
+  id: string;
+  no: number;
+  customer_id: string | null;
+  items: SaleLine[];
+  discount: number;
+  total: number;
+  method: PayMethod;
+  sold_on: string;
+  note: string;
+  created_at?: string;
 }
 
 export interface OrderItem {
@@ -77,6 +150,8 @@ export interface OrderItem {
   rate: number;
   style: string;
   photo?: string | null;
+  /** Family member this piece is for (FamilyMember.id); empty = the customer. */
+  member?: string;
 }
 
 export interface Payment {
@@ -102,7 +177,11 @@ export interface Order {
   ready_at: string | null;
   delivered_at: string | null;
   track_code: string;
+  /** Rush order: shown first and marked on slips. */
+  urgent?: boolean;
   created_at?: string;
+  /** Saved on this device and still waiting to reach the server. */
+  pending?: boolean;
 }
 
 export interface Expense {
@@ -136,6 +215,9 @@ export interface ShopData {
   orders: Order[];
   payments: Payment[];
   expenses: Expense[];
+  karigar_ledger: KarigarEntry[];
+  inventory: InventoryItem[];
+  sales: Sale[];
 }
 
 export interface PublicTrack {

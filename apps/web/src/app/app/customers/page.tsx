@@ -4,6 +4,7 @@ import { hasMeasurements, orderDue, rs } from '@fitnstyle/core';
 import { useStore } from '@/lib/store';
 import { useLang } from '@/lib/lang';
 import { Icon } from '@/components/ui';
+import { matchCustomer } from '@/components/Modals';
 
 export default function Customers() {
   const { data, open } = useStore();
@@ -11,7 +12,7 @@ export default function Customers() {
   const [q, setQ] = useState('');
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return data.customers.filter((c) => !s || `${c.name} ${c.phone}`.toLowerCase().includes(s)).sort((a, b) => a.name.localeCompare(b.name));
+    return data.customers.filter((c) => !s || matchCustomer(c, s) || (c.family || []).some((f) => f.name.toLowerCase().includes(s))).sort((a, b) => a.name.localeCompare(b.name));
   }, [data.customers, q]);
 
   return (
@@ -31,6 +32,7 @@ export default function Customers() {
               <div className="t">{c.name}</div>
               <div className="m ltr-num">{c.phone}</div>
               <div className="kv"><span className="m">{t('measure_label')}</span><b className="w">{types.length ? types.join('، ') : <span className="due">{t('measure_none')}</span>}</b></div>
+              {(c.family || []).length > 0 && <div className="kv"><span className="m">{t('family')}</span><b className="w">{(c.family || []).map((f) => f.name).join('، ')}</b></div>}
               <div className="kv"><span className="m">{t('orders_label')}</span><b className="num">{os.length}</b></div>
               <div className="kv"><span className="m">{t('due_short')}</span><b className={`num ${d > 0 ? 'due' : ''}`}>{rs(d)}</b></div>
             </button>

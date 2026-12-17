@@ -65,7 +65,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `${name}.p
 const toastText = async (page) => (await page.locator('.toast').allInnerTexts()).join(' | ');
 
 async function signupAndSetup(page, email, name, shop) {
-  await page.goto(`${BASE}/signup`);
+  await page.goto(`${BASE}/signup`); await page.click('.authtabs [role=tab]:nth-child(2)');
   await page.fill('#s-n', name); await page.fill('#s-e', email); await page.fill('#s-p', PW);
   await page.click('button:has-text("Create account")');
   await page.waitForURL(/\/(setup|app)/, { timeout: 20000 });
@@ -104,7 +104,7 @@ await step('website', async () => {
 /* ===================================================================== 2. owner signs up and works */
 const { page: P, ctx: PC } = await newPage();
 await step('owner signup', async () => {
-  await P.goto(`${BASE}/signup`);
+  await P.goto(`${BASE}/signup`); await P.click('.authtabs [role=tab]:nth-child(2)');
   await P.fill('#s-n', 'Ali'); await P.fill('#s-e', OWNER); await P.fill('#s-p', 'short');
   await P.click('button:has-text("Create account")');
   ok(await P.locator('.err').isVisible(), 'short password is rejected with a message');
@@ -448,8 +448,21 @@ await step('admin', async () => {
 await step('expiry', async () => {
   const bilal = (await rest('GET', `shops?select=id&name=eq.${encodeURIComponent(SHOP2)}`)).data[0].id;
   await rest('PATCH', `shops?id=eq.${bilal}`, { trial_ends_at: '2020-01-01T00:00:00Z', paid_until: null });
+  // With the free plan on, an ended trial drops to the free plan instead of read-only.
+  const ps0 = (await rest('GET', 'platform_settings?id=eq.1&select=data')).data[0].data;
+  {
+    const { page, ctx } = await newPage();
+    await page.goto(`${BASE}/login`); await page.click('.authtabs [role=tab]:nth-child(2)'); await page.fill('#l-e', OTHER); await page.fill('#l-p', PW);
+    await page.click('button:has-text("Log in")'); await page.waitForURL(/\/app$/); await page.waitForSelector('.page-head');
+    ok((await page.locator('.banner.notice').allInnerTexts()).join(' ').includes('Free plan'), 'ended trial moves to the free plan banner');
+    const tokF = await tokenFor(OTHER);
+    const wf = await rest('POST', 'customers', { shop_id: bilal, name: 'free plan write' }, asUser(tokF));
+    ok(wf.status < 300, 'free plan shop can still add a customer', wf.status);
+    await ctx.close();
+  }
+  await rest('PATCH', 'platform_settings?id=eq.1', { data: { ...ps0, free_plan: { on: false } } });
   const { page, ctx } = await newPage();
-  await page.goto(`${BASE}/login`); await page.fill('#l-e', OTHER); await page.fill('#l-p', PW);
+  await page.goto(`${BASE}/login`); await page.click('.authtabs [role=tab]:nth-child(2)'); await page.fill('#l-e', OTHER); await page.fill('#l-p', PW);
   await page.click('button:has-text("Log in")'); await page.waitForURL(/\/app$/); await page.waitForSelector('.page-head');
   ok(await page.locator('.banner.bad').isVisible(), 'expired shop sees the renew banner');
   await page.click('.page-head button:has-text("New customer")');
@@ -460,13 +473,14 @@ await step('expiry', async () => {
   const tok = await tokenFor(OTHER);
   const w = await rest('POST', 'customers', { shop_id: bilal, name: 'api write' }, asUser(tok));
   ok(w.status >= 400, 'database also blocks writes for an expired shop');
+  await rest('PATCH', 'platform_settings?id=eq.1', { data: ps0 });
   await ctx.close();
 });
 
 /* ===================================================================== 8. login errors, Urdu, mobile */
 await step('login and language', async () => {
   const { page, ctx } = await newPage({ lang: 'ur' });
-  await page.goto(`${BASE}/login`);
+  await page.goto(`${BASE}/login`); await page.click('.authtabs [role=tab]:nth-child(2)');
   await page.fill('#l-e', OWNER); await page.fill('#l-p', 'wrong-password');
   await page.click('form button');
   await page.waitForSelector('.err');
@@ -478,7 +492,7 @@ await step('login and language', async () => {
   await shot(page, '08-app-urdu');
   await ctx.close();
   const m = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  await m.page.goto(`${BASE}/login`); await m.page.fill('#l-e', OWNER); await m.page.fill('#l-p', PW);
+  await m.page.goto(`${BASE}/login`); await m.page.click('.authtabs [role=tab]:nth-child(2)'); await m.page.fill('#l-e', OWNER); await m.page.fill('#l-p', PW);
   await m.page.click('form button'); await m.page.waitForURL(/\/app$/); await m.page.waitForSelector('.bottomnav');
   ok(await m.page.locator('.bottomnav').isVisible(), 'phone layout shows the bottom navigation');
   const overflow = await m.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);

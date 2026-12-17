@@ -6,6 +6,7 @@ import { useStore } from '@/lib/store';
 import { useLang } from '@/lib/lang';
 import { sb } from '@/lib/supabase';
 import { PeriodToggle, PlanCards } from '@/components/PlanCards';
+import { usePlatform } from '@/lib/platform';
 
 type Hist = { id: string; gateway: string; plan: string; period: string; amount: number; status: string; created_at: string };
 
@@ -19,6 +20,7 @@ function submitForm(action: string, fields: Record<string, string>) {
 
 function Billing() {
   const st = useStore();
+  const platform = usePlatform();
   const { data, access, demo } = st;
   const { lang, t } = useLang();
   const sp = useSearchParams();
@@ -52,15 +54,16 @@ function Billing() {
   };
 
   if (!st.canManage) return <div className="empty">—</div>;
-  const status = access.mode === 'trial' ? t('trial_left', { n: access.daysLeft }) : access.mode === 'paid' ? t('paid_until', { d: fmtDate(data.shop.paid_until, lang, true) }) : t('expired_banner');
+  const status = access.mode === 'trial' ? t('trial_left', { n: access.daysLeft }) : access.mode === 'paid' ? t('paid_until', { d: fmtDate(data.shop.paid_until, lang, true) })
+    : access.mode === 'free' ? t('free_mode', { c: platform.free_plan.max_customers, o: platform.free_plan.max_orders }) : t('expired_banner');
 
   return (
     <>
-      <div className="page-head"><div><h1>{t('billing_title')}</h1><p className="sub">{t('plan_current')}: <b>{t(`plan_${data.shop.plan}`)}</b> · {status}</p></div></div>
+      <div className="page-head"><div><h1>{t('billing_title')}</h1><p className="sub">{t('plan_current')}: <b>{access.mode === 'free' ? t('plan_free') : t(`plan_${data.shop.plan}`)}</b> · {status}</p></div></div>
       {pay === 'ok' && <div className="banner ok">{t('pay_success')}</div>}
       {pay === 'failed' && <div className="banner bad">{t('pay_failed')}</div>}
       <PeriodToggle period={period} setPeriod={setPeriod} />
-      <PlanCards period={period} current={access.mode === 'paid' ? data.shop.plan : undefined} action={(p) => (
+      <PlanCards period={period} current={access.mode === 'paid' ? data.shop.plan : access.mode === 'free' ? 'free' : undefined} free={access.mode === 'free' ? <span className="pill ok">{t('plan_yours')}</span> : undefined} action={(p) => (
         <>
           <button className="btn jc" disabled={!!busy} onClick={() => start(p, 'jazzcash')}>{busy === p.key + 'jazzcash' ? t('loading') : t('pay_jazzcash')}</button>
           <button className="btn ep" disabled={!!busy} onClick={() => start(p, 'easypaisa')}>{busy === p.key + 'easypaisa' ? t('loading') : t('pay_easypaisa')}</button>

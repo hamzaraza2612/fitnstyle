@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { StoreProvider, useStore } from '@/lib/store';
 import { usePlatform } from '@/lib/platform';
 import { LangSwitch, useLang } from '@/lib/lang';
@@ -9,14 +9,17 @@ import { ConfirmHost, Icon, Logo, Tape, Toasts } from '@/components/ui';
 import { ModalHost } from '@/components/Modals';
 import type { I18nKey } from '@fitnstyle/core';
 
-const NAV: { href: string; key: I18nKey; icon: string; manager?: boolean }[] = [
-  { href: '/app', key: 'nav_dashboard', icon: 'dashboard' },
+const NAV: { href: string; key: I18nKey; icon: string; manager?: boolean; noKarigar?: boolean; karigarOnly?: boolean }[] = [
+  { href: '/app', key: 'nav_dashboard', icon: 'dashboard', noKarigar: true },
+  { href: '/app/my-work', key: 'my_work', icon: 'tools', karigarOnly: true },
   { href: '/app/orders', key: 'nav_orders', icon: 'orders' },
-  { href: '/app/customers', key: 'nav_customers', icon: 'customers' },
-  { href: '/app/karigar', key: 'nav_karigar', icon: 'karigar' },
+  { href: '/app/customers', key: 'nav_customers', icon: 'customers', noKarigar: true },
+  { href: '/app/karigar', key: 'nav_karigar', icon: 'karigar', noKarigar: true },
+  { href: '/app/stock', key: 'nav_stock', icon: 'box', noKarigar: true },
   { href: '/app/expenses', key: 'nav_expenses', icon: 'expenses', manager: true },
   { href: '/app/reports', key: 'nav_reports', icon: 'reports', manager: true },
-  { href: '/app/settings', key: 'nav_settings', icon: 'settings' },
+  { href: '/app/branches', key: 'nav_branches', icon: 'branch', manager: true },
+  { href: '/app/settings', key: 'nav_settings', icon: 'settings', noKarigar: true },
   { href: '/app/billing', key: 'nav_billing', icon: 'billing', manager: true },
 ];
 
@@ -25,9 +28,18 @@ function Shell({ children }: { children: React.ReactNode }) {
   const { t, lang } = useLang();
   const platform = usePlatform();
   const path = usePathname();
+  const router = useRouter();
   const [more, setMore] = useState(false);
-  const nav = NAV.filter((n) => !n.manager || st.canManage);
+  const karigar = st.role === 'karigar';
+  const nav = NAV.filter((n) => (!n.manager || st.canManage) && (karigar ? !n.noKarigar : !n.karigarOnly));
   const isOn = (h: string) => (h === '/app' ? path === '/app' : path.startsWith(h));
+  // Offline support: keeps the app's files so it opens without internet.
+  useEffect(() => {
+    if (st.demo || !('serviceWorker' in navigator) || process.env.NODE_ENV !== 'production') return;
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }, [st.demo]);
+  // A karigar login opens on their own work list.
+  useEffect(() => { if (st.ready && karigar && (path === '/app' || path === '/app/')) router.replace('/app/my-work'); }, [st.ready, karigar, path, router]);
 
   if (st.error) return <div className="boot"><p>{t('error_generic')}</p><p className="hint">{st.error}</p><button className="btn" onClick={() => window.location.reload()}>↻</button></div>;
   if (!st.ready) return <div className="boot"><Tape className="boot-tape" /><p>{t('loading')}</p></div>;
@@ -62,6 +74,9 @@ function Shell({ children }: { children: React.ReactNode }) {
         {platform.announcement.on && (platform.announcement[lang] || platform.announcement.en) && <div className={`banner ${platform.announcement.tone === 'warn' ? 'bad' : 'notice'}`} role="status">{platform.announcement[lang] || platform.announcement.en}</div>}
         {st.demo && <div className="banner demo">{t('demo_banner')} <Link href="/signup">{t('demo_signup')}</Link></div>}
         {!st.demo && st.access.mode === 'trial' && st.canManage && st.access.daysLeft <= 5 && <div className="banner">{t('trial_left', { n: st.access.daysLeft })} <Link href="/app/billing">{t('choose_plan')}</Link></div>}
+        {st.offline && <div className="banner offline" role="status"><Icon name="wifi_off" />{t('offline_banner')}{st.pendingSync > 0 && <b> · {t('pending_n', { n: st.pendingSync })}</b>}</div>}
+        {!st.offline && st.pendingSync > 0 && <div className="banner" role="status">{t('pending_n', { n: st.pendingSync })} <button className="linkbtn" onClick={() => void st.syncNow()}>{t('sync_now')}</button></div>}
+        {!st.demo && st.access.mode === 'free' && st.canManage && <div className="banner notice">{t('free_mode', { c: platform.free_plan.max_customers, o: platform.free_plan.max_orders })} <Link href="/app/billing">{t('choose_plan')}</Link></div>}
         {st.readOnly && <div className="banner bad">{t('expired_banner')} {st.canManage && <Link href="/app/billing">{t('renew')}</Link>}</div>}
         <main className="main">{children}</main>
       </div>

@@ -24,7 +24,9 @@ export default function Setup() {
       // Joined an existing shop through an invite? Go straight in.
       const n = await sb().rpc('accept_invites');
       const { data: m } = await sb().from('shop_members').select('shop_id').eq('user_id', data.session.user.id).limit(1);
-      if ((n.data && n.data > 0) || (m && m.length)) router.replace('/app');
+      // ?branch=1 opens this page on purpose to add one more shop (a branch).
+      const branch = new URLSearchParams(window.location.search).get('branch') === '1';
+      if (!branch && ((n.data && n.data > 0) || (m && m.length))) router.replace('/app');
     })();
   }, [router]);
 

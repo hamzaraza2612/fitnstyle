@@ -165,6 +165,15 @@ services:
       SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPPORT_WHATSAPP: ${SUPPORT_WHATSAPP:-923000000000}
       GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+      # Mobile + PIN logins. Set once before the first PIN account and never change it.
+      PIN_SECRET: ${PIN_SECRET:-}
+      # Order emails to customers (Settings → Email customers). Same SMTP as sign-up emails.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_ADMIN_EMAIL: ${SMTP_ADMIN_EMAIL:-}
+      SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-FitNStyle}
       JAZZCASH_ENV: ${JAZZCASH_ENV:-sandbox}
       JAZZCASH_MERCHANT_ID: ${JAZZCASH_MERCHANT_ID:-}
       JAZZCASH_PASSWORD: ${JAZZCASH_PASSWORD:-}

@@ -145,6 +145,22 @@ crontab -e
 
 Backup `backups/<tareekh>/` mein banta hai: `database.dump`, `storage.tar.gz` (tasveerein) aur `env.backup`. Aakhri 14 backups rakhe jate hain. Behtar hai ke `backups/` folder kabhi kabhi server se bahar bhi copy kar lein (Google Drive, apna computer).
 
+## Workshop update (December 2026) — server par kya karna hai
+
+```sh
+git pull
+docker compose run --rm migrate      # nayi tables: karigar ledger, stock, sales, free plan
+docker compose up -d --build web
+```
+
+- **Mobile + PIN login**: `.env` mein `PIN_SECRET=` ek dafa lambi random value daal dein (`openssl rand -hex 32`), pehle PIN account se **pehle**, aur phir kabhi na badlein. Khali chhorein to `SERVICE_ROLE_KEY` istemal hota hai.
+- **PIN bhool gaya**: `./scripts/reset-pin.sh 03001234567 482916` (PIN na dein to khud ban jata hai).
+- **5 ghalat PIN** par us number ka login 15 minute ke liye band hota hai (web server restart par yeh ginti saaf ho jati hai).
+- **Customer ko order email**: neeche wala SMTP bhar dein, phir dukaan Settings → "Email customers" on kare.
+- **Free plan**: Owner console → Settings → Free plan (30 customers / 30 orders, aap badal sakte hain ya band kar sakte hain).
+- **Offline**: app ek dafa internet par khulne ke baad us device par bina internet ke bhi khulti hai; naye customer, order, payment, status, kharcha aur karigar advance save hote hain aur internet aate hi server par chale jate hain. Delete, settings, stock aur backup ke liye internet chahiye.
+- **Karigar login**: Karigar page → karigar kholein → "Login for this karigar" mein us ki email → woh usi email se signup kare.
+
 ## Email (signup confirm, password reset)
 
 Shuru mein `ENABLE_EMAIL_AUTOCONFIRM=true` hai, yani signup par email confirm nahi hoti. Jab SMTP mil jaye (jaise Brevo, Resend, Zoho ya Gmail app password), `.env` mein `SMTP_*` bharein, `ENABLE_EMAIL_AUTOCONFIRM=false` karein, aur `docker compose up -d` chalayein.

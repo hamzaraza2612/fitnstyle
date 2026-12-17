@@ -11,7 +11,11 @@ const nextConfig: NextConfig = {
   // Private pages stay out of search results.
   async headers() {
     const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
-    return ['/app/:path*', '/app', '/admin', '/setup', '/t/:path*'].map((source) => ({ source, headers: noindex }));
+    return [
+      ...['/app/:path*', '/app', '/admin', '/setup', '/t/:path*'].map((source) => ({ source, headers: noindex })),
+      // The offline helper must always be checked for a newer copy.
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }, { key: 'Service-Worker-Allowed', value: '/' }] },
+    ];
   },
 };
 

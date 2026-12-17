@@ -12,6 +12,8 @@ export interface PlatformSettings {
   support_whatsapp: string;
   announcement: { on: boolean; tone: 'info' | 'warn'; en: string; ur: string };
   plans: Record<Plan['key'], PlanSetting>;
+  /** Free forever, with small limits, for shops that have not paid. */
+  free_plan: { on: boolean; max_customers: number; max_orders: number };
 }
 
 export const DEFAULT_PLATFORM: PlatformSettings = {
@@ -20,6 +22,7 @@ export const DEFAULT_PLATFORM: PlatformSettings = {
   signups_open: true,
   support_whatsapp: '',
   announcement: { on: false, tone: 'info', en: '', ur: '' },
+  free_plan: { on: true, max_customers: 30, max_orders: 30 },
   plans: Object.fromEntries(PLANS.map((p) => [p.key, { monthly: p.monthly, yearly: p.yearly, max_users: p.maxUsers, max_orders: p.maxOrdersPerMonth }])) as PlatformSettings['plans'],
 };
 
@@ -42,7 +45,8 @@ export function loadPlatform(force = false): Promise<PlatformSettings> {
   inflight = (async () => {
     try {
       const { data, error } = await sb().rpc('get_platform_settings');
-      cache = error || !data ? DEFAULT_PLATFORM : ({ ...DEFAULT_PLATFORM, ...(data as PlatformSettings) });
+      const d = data as PlatformSettings | null;
+      cache = error || !d ? DEFAULT_PLATFORM : { ...DEFAULT_PLATFORM, ...d, free_plan: { ...DEFAULT_PLATFORM.free_plan, ...(d.free_plan || {}) } };
     } catch {
       cache = DEFAULT_PLATFORM;
     }

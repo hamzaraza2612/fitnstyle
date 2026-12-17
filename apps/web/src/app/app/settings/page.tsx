@@ -8,6 +8,8 @@ import { useStore } from '@/lib/store';
 import { LangSwitch, useLang } from '@/lib/lang';
 import { plansFrom, usePlatform } from '@/lib/platform';
 import { Field, Icon } from '@/components/ui';
+import { BackupPanel, ImportPanel, download } from '@/components/DataTools';
+import { UnitSwitch } from '@/components/Modals';
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24) || 'g' + Date.now().toString(36);
 
@@ -44,12 +46,25 @@ export default function Settings() {
           <div className="section-label">{t('slip_options')}</div>
           <label className="check"><input type="checkbox" disabled={dis} checked={set.slipShowQr} onChange={(e) => setSet({ ...set, slipShowQr: e.target.checked })} /> {t('slip_qr')}</label>
           <label className="check"><input type="checkbox" disabled={dis} checked={set.slipKarigarCopy} onChange={(e) => setSet({ ...set, slipKarigarCopy: e.target.checked })} /> {t('slip_karigar')}</label>
+          <label className="check"><input type="checkbox" disabled={dis} checked={set.slipBarcode !== false} onChange={(e) => setSet({ ...set, slipBarcode: e.target.checked })} /> {t('slip_barcode')}</label>
+          <div className="f2 setrow">
+            <Field label={t('slip_size')} id="s-ss">
+              <select id="s-ss" disabled={dis} value={set.slipSize || '80'} onChange={(e) => setSet({ ...set, slipSize: e.target.value as '80' | '58' })}>
+                <option value="80">{t('slip_80')}</option><option value="58">{t('slip_58')}</option>
+              </select>
+            </Field>
+            <Field label={t('unit_setting')}><span className={dis ? 'dim' : ''}><UnitSwitch unit={set.unit || 'in'} onChange={(u) => !dis && setSet({ ...set, unit: u })} /></span></Field>
+          </div>
+          <label className="check"><input type="checkbox" disabled={dis} checked={!!set.emailNotify} onChange={(e) => setSet({ ...set, emailNotify: e.target.checked })} /> {t('email_notify')}</label>
+          <p className="hint">{t('email_notify_hint')}</p>
         </div></section>
 
         {canManage && <Garments set={set} setSet={setSet} onSave={saveAll} />}
         {canManage && <WaEditor wa={set.wa} onChange={(wa) => setSet({ ...set, wa })} onSave={saveAll} />}
         <Staff />
         {canManage && <Export />}
+        {canManage && <BackupPanel />}
+        {canManage && <ImportPanel />}
         {st.demo && (
           <section className="panel"><div className="panel-head"><h2>Demo</h2></div><div className="panel-body">
             <button className="btn" onClick={() => st.ask(t('confirm_delete'), t('demo_reset'), st.resetDemo)}>{t('demo_reset')}</button>
@@ -182,12 +197,6 @@ function Staff() {
   );
 }
 
-function download(name: string, text: string, type: string) {
-  const blob = new Blob(['﻿' + text], { type });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-}
 const csv = (rows: (string | number)[][]) => rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
 
 function Export() {
@@ -201,18 +210,17 @@ function Export() {
   };
   const customers = () => {
     const fields = G.flatMap((g) => g.fields.map((f) => ({ g: g.key, f: f.key, label: `${garmentOf(G, g.key).en} - ${f.en}` })));
-    const rows: (string | number)[][] = [['Name', 'Phone', 'Address', 'Notes', ...fields.map((x) => x.label)]];
-    data.customers.forEach((c) => rows.push([c.name, c.phone, c.address, c.notes, ...fields.map((x) => c.measurements[x.g]?.[x.f] || '')]));
+    const rows: (string | number)[][] = [['Name', 'Phone', 'Address', 'Notes', 'Email', ...fields.map((x) => x.label)]];
+    data.customers.forEach((c) => rows.push([c.name, c.phone, c.address, c.notes, c.email || '', ...fields.map((x) => c.measurements[x.g]?.[x.f] || '')]));
     download('fitnstyle-customers.csv', csv(rows), 'text/csv;charset=utf-8');
   };
-  const json = () => download(`fitnstyle-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 1), 'application/json');
+
   return (
     <section className="panel">
       <div className="panel-head"><div><h2>{t('export_title')}</h2><p className="sub">{t('export_sub')}</p></div></div>
       <div className="panel-body head-actions">
         <button className="btn" onClick={orders}><Icon name="download" />{t('export_csv')}</button>
         <button className="btn" onClick={customers}><Icon name="download" />{t('export_customers')}</button>
-        <button className="btn" onClick={json}><Icon name="download" />{t('export_json')}</button>
       </div>
     </section>
   );

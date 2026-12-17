@@ -53,7 +53,7 @@ async function loadCloud(): Promise<{ data: ShopData | null; signedIn: boolean }
   return {
     signedIn: true,
     data: {
-      role, shop: shop.data, expenses: [],
+      role, shop: shop.data, expenses: [], karigar_ledger: [], inventory: [], sales: [],
       customers: (customers.data || []).map((x) => ({ ...x, measurements: x.measurements || {} })),
       karigars: (karigars.data || []).map((k) => ({ ...k, rates: k.rates || {} })),
       orders: (orders.data || []).map((r) => ({ ...r, booking_date: day(r.booking_date)!, delivery_date: day(r.delivery_date)!, ready_at: day(r.ready_at), delivered_at: day(r.delivered_at), discount: num(r.discount), notes: r.notes || '' })),
