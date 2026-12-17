@@ -88,6 +88,7 @@ Ab `https://fitnstyle.fit` khulega. Signup karke apni dukaan banayein, phir khud
 ```bash
 ./scripts/reset-password.sh aap-ki-email@example.com --admin            # naya password khud ban jayega
 ./scripts/reset-password.sh aap-ki-email@example.com 'NayaPassword123'  # ya apna password dein
+./scripts/list-accounts.sh                                              # email yaad nahi? saare accounts dekhein
 ```
 
 **`.env` ki copy kisi mehfooz jagah rakhein.** Is ke baghair database nahi khulega.

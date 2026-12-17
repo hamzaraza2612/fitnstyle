@@ -47,7 +47,9 @@ SQL
 )"
 
 if [ -z "$result" ]; then
-  echo "No account uses $email. Sign up first at /signup, then run this again." >&2
+  echo "No account uses $email. These are the accounts on this server:" >&2
+  ./scripts/list-accounts.sh >&2 || true
+  echo "Use one of the emails above, or sign up first at /signup and then run this again." >&2
   exit 1
 fi
 
