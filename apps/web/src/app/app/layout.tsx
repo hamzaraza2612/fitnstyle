@@ -36,9 +36,9 @@ function Shell({ children }: { children: React.ReactNode }) {
   // Offline support: keeps the app's files so it opens without internet.
   useEffect(() => {
     if (st.demo || !('serviceWorker' in navigator) || process.env.NODE_ENV !== 'production') return;
-    if (platform.features.offline) navigator.serviceWorker.register('/sw.js').catch(() => {});
-    else navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => r.unregister())).catch(() => {});
-  }, [st.demo, platform.features.offline]);
+    // Needed for "Install app" too. The Offline mode switch controls saving work without internet (the queue).
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }, [st.demo]);
   // A karigar login opens on their own work list.
   useEffect(() => { if (st.ready && karigar && (path === '/app' || path === '/app/')) router.replace('/app/my-work'); }, [st.ready, karigar, path, router]);
 

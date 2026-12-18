@@ -1,1 +1,83 @@
-{ "name": "FitNStyle", "short_name": "FitNStyle", "description": "Tailor management system", "start_url": "/app", "display": "standalone", "background_color": "#0A1325", "theme_color": "#0A1325", "icons": [{ "src": "/brand/mark-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "/brand/mark-512.png", "sizes": "512x512", "type": "image/png" }] }
+{
+ "id": "/app",
+ "name": "FitNStyle — Tailor shop app",
+ "short_name": "FitNStyle",
+ "description": "Orders, measurements, karigar, slips and payments for tailor shops.",
+ "lang": "en",
+ "dir": "auto",
+ "start_url": "/app?source=pwa",
+ "scope": "/",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "any",
+ "background_color": "#0A1325",
+ "theme_color": "#0A1325",
+ "categories": [
+  "business",
+  "productivity"
+ ],
+ "icons": [
+  {
+   "src": "/brand/mark-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/brand/mark-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/brand/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "/media/phone-en.png",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "FitNStyle on a phone",
+   "sizes": "560x1149"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "New order",
+   "url": "/app?new=order",
+   "icons": [
+    {
+     "src": "/brand/mark-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Orders",
+   "url": "/app/orders",
+   "icons": [
+    {
+     "src": "/brand/mark-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Customers",
+   "url": "/app/customers",
+   "icons": [
+    {
+     "src": "/brand/mark-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}

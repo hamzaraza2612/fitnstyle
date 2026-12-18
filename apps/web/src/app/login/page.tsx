@@ -8,6 +8,7 @@ import { AuthCard } from '@/components/AuthCard';
 import { Field } from '@/components/ui';
 import { AuthTabs, PhoneForm } from '@/components/PhoneAuth';
 import { useFeature } from '@/lib/platform';
+import { InstallBanner, useServiceWorker } from '@/components/InstallApp';
 
 export default function Login() {
   const { t } = useLang();
@@ -18,6 +19,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const ok = supabaseConfigured();
   const phoneOn = useFeature('phone_login');
+  useServiceWorker();
   const [pick, setMode] = useState<'email' | 'phone'>('phone');
   const mode = phoneOn ? pick : 'email';
 
@@ -43,6 +45,7 @@ export default function Login() {
         <button className="btn primary block" disabled={busy || !ok}>{busy ? t('loading') : t('login_btn')}</button>
       </form>}
       <p className="center"><Link href="/signup" className="linkbtn">{t('no_account')}</Link></p>
+      <InstallBanner />
     </AuthCard>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { useEffect } from 'react';
 import {
   STATUSES, buildWaMessage, collections, daysFromToday, inRange, isLate, itemsSummary, monthRange, orderDue, quickRange, rs, todayISO, waLink,
 } from '@fitnstyle/core';
@@ -15,6 +16,11 @@ export default function Dashboard() {
   const { data, open, canManage, demo } = useStore();
   const { lang, t } = useLang();
   const F = usePlatform().features;
+  // Home screen shortcut "New order" opens /app?new=order.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('new') === 'order') { open({ kind: 'newOrder' }); window.history.replaceState(null, '', '/app'); }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const today = todayISO();
   const act = data.orders.filter((o) => o.status !== 'delivered');
   const bookedToday = data.orders.filter((o) => o.booking_date === today).length;

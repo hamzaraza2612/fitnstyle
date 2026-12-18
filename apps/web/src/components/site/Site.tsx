@@ -7,6 +7,7 @@ import { SITE, type SiteKey } from '@/lib/site-i18n';
 import { supportWa } from '@/lib/supabase';
 import { usePlatform } from '@/lib/platform';
 import { PeriodToggle, PlanCards } from '@/components/PlanCards';
+import { InstallBanner, InstallLink, useServiceWorker } from '@/components/InstallApp';
 import { Icon, Logo } from '@/components/ui';
 import { LiveDemo } from './LiveDemo';
 import { LazyVideo } from './LazyVideo';
@@ -26,6 +27,7 @@ export function SiteHeader() {
         <Link href="/" className="s-logo" aria-label="FitNStyle"><Logo /></Link>
         <nav className={`s-nav ${open ? 'open' : ''}`} onClick={() => setOpen(false)}>
           {links.map(([h, k]) => <a key={h} href={h}>{s(k)}</a>)}
+          <InstallLink className="s-getapp" />
           <Link href="/login" className="s-login">{s('login')}</Link>
         </nav>
         <div className="s-head-r">
@@ -50,6 +52,7 @@ export function SiteFooter() {
           <Link href="/privacy">{s('footer_privacy')}</Link>
           <Link href="/terms">{s('footer_terms')}</Link>
           <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer">{s('footer_contact')}</a>
+          <InstallLink />
         </nav>
         <p className="s-copy">© {new Date().getFullYear()} FitNStyle · fitnstyle.fit · {s('footer_rights')}</p>
       </div>
@@ -63,6 +66,7 @@ const FEATS: { icon: string; t: SiteKey; d: SiteKey }[] = [
 ];
 
 export function Home() {
+  useServiceWorker();
   const { lang } = useLang();
   const s = useSite();
   const [period, setPeriod] = useState<'monthly' | 'yearly'>('monthly');
@@ -196,6 +200,7 @@ export function Home() {
         </div>
       </section>
       <SiteFooter />
+      <InstallBanner />
     </div>
   );
 }

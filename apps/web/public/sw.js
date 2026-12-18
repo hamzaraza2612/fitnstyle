@@ -3,7 +3,7 @@
  * - Pages are fetched fresh when online and the last copy is used when offline, so the app opens without internet.
  * - Data (auth, database, storage, our API) is never cached here; the app keeps its own offline copy.
  */
-const CACHE = 'fns-v2';
+const CACHE = 'fns-v3';
 const SHELL = ['/app', '/login', '/brand/mark-192.png'];
 
 self.addEventListener('install', (e) => {
