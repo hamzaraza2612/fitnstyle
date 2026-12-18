@@ -126,3 +126,11 @@ export function InstallLink({ className = '' }: { className?: string }) {
   if (installed) return null;
   return <Link href="/download" className={className}><Icon name="download" />{t('inst_menu')}</Link>;
 }
+
+/** Laptop / computer: an "Install on this computer" button in the app's side bar (Chrome and Edge). */
+export function DesktopInstall() {
+  const { t } = useLang();
+  const { device, canPrompt, installed, prompt } = useInstall();
+  if (device !== 'desktop' || installed || !canPrompt) return null;
+  return <button className="btn sm outline deskinstall" onClick={() => void prompt()}><Icon name="download" />{t('inst_desktop')}</button>;
+}

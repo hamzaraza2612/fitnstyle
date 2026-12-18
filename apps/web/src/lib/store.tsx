@@ -251,6 +251,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, [syncNow]);
 
+  /* ---------- live: pick up changes made on other phones and laptops ---------- */
+  useEffect(() => {
+    if (!ready || backend.kind !== 'cloud') return;
+    let busy = false;
+    const pull = async () => {
+      if (busy || document.visibilityState !== 'visible' || !isOnline()) return;
+      busy = true;
+      try {
+        if (backend.pending && (await backend.pending()) > 0) await syncNow();
+        else setData(norm(await backend.load()));
+      } catch { /* stay on what we have; next round tries again */ } finally { busy = false; }
+    };
+    const every = setInterval(pull, 45_000);
+    const back = () => { if (document.visibilityState === 'visible') void pull(); };
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('focus', back);
+    return () => { clearInterval(every); document.removeEventListener('visibilitychange', back); window.removeEventListener('focus', back); };
+  }, [ready, backend, syncNow]);
+
   /* ---------- helper to run a mutation with error handling ---------- */
   const run = useCallback(async <T,>(fn: () => Promise<T>, ok?: string): Promise<T | null> => {
     if (readOnly) { toast(t('read_only'), true); return null; }

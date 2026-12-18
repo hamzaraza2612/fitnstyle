@@ -313,6 +313,16 @@ const en = {
   dl_p3: 'Small: under 2 MB, always the latest version',
   dl_p4: 'Camera slip scanning and printing built in',
   link_copied: 'Link copied',
+  theme: 'Colour mode',
+  theme_system: 'Auto',
+  theme_light: 'Light',
+  theme_dark: 'Dark',
+  theme_hint: 'Auto follows your phone\'s light or dark setting.',
+  update_ready: 'A new version of FitNStyle is ready.',
+  update_now: 'Update now',
+  inst_desktop: 'Install on this computer',
+  inst_desk_steps: 'In Chrome or Edge, click the install icon at the right of the address bar, or open the menu and choose “Install FitNStyle”. On a Mac with Safari: File → Add to Dock.',
+  dl_laptop: 'Laptop and computer',
 } as const;
 
 export type I18nKey = keyof typeof en;
@@ -630,6 +640,16 @@ const ur: Record<I18nKey, string> = {
   dl_p3: 'چھوٹی: 2 MB سے کم، ہمیشہ نیا ورژن',
   dl_p4: 'کیمرے سے سلپ اسکین اور پرنٹ شامل',
   link_copied: 'لنک کاپی ہو گیا',
+  theme: 'رنگ کا انداز',
+  theme_system: 'خودکار',
+  theme_light: 'لائٹ',
+  theme_dark: 'ڈارک',
+  theme_hint: 'خودکار آپ کے فون کی لائٹ یا ڈارک سیٹنگ کے مطابق چلتا ہے۔',
+  update_ready: 'FitNStyle کا نیا ورژن تیار ہے۔',
+  update_now: 'ابھی اپڈیٹ کریں',
+  inst_desktop: 'اس کمپیوٹر پر انسٹال کریں',
+  inst_desk_steps: 'کروم یا ایج میں ایڈریس بار کے دائیں طرف انسٹال کا نشان دبائیں، یا مینیو میں “Install FitNStyle” چنیں۔ میک پر سفاری میں: File → Add to Dock۔',
+  dl_laptop: 'لیپ ٹاپ اور کمپیوٹر',
 };
 
 export const DICT: Record<Lang, Record<I18nKey, string>> = { en, ur };

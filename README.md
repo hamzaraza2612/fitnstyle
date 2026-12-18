@@ -34,7 +34,9 @@ Tailor shop management SaaS for Pakistan, in English and Urdu. Website, multi-sh
 - Stock (fabric, accessories, ready items) and counter sales with receipt
 - Several branches under one login
 - Offline mode: the app opens and keeps working without internet, then syncs
-- Install on phones straight from the website (Android one-tap, iPhone Add to Home Screen, /download page with QR for computers)
+- Light and dark mode (or follow the phone); compact layout tested at 360 px, 412 px and laptop sizes
+- New versions reach installed phones and laptops by themselves; changes from other devices show up within a minute
+- Install on phones and laptops straight from the website (Android one-tap, iPhone Add to Home Screen, /download page with QR for computers)
 - Mobile number + 6-digit PIN login (locks after 5 wrong PINs)
 - Full backup and restore, Excel/CSV customer import, CSV export, order emails over SMTP
 - Plans: free plan (30 customers / 30 orders a month), 14-day trial, Starter Rs 999, Pro Rs 1,999, Shop Plus Rs 2,999 per month (yearly = 10 months)

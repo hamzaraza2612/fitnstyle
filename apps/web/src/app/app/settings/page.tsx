@@ -6,6 +6,7 @@ import {
 } from '@fitnstyle/core';
 import { useStore } from '@/lib/store';
 import { LangSwitch, useLang } from '@/lib/lang';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { plansFrom, usePlatform } from '@/lib/platform';
 import { Field, Icon } from '@/components/ui';
 import { BackupPanel, ImportPanel, download } from '@/components/DataTools';
@@ -44,6 +45,9 @@ export default function Settings() {
           <Field label={t('slip_note')} id="s-sn"><textarea id="s-sn" disabled={dis} value={shop.slip_note} onChange={(e) => setShop({ ...shop, slip_note: e.target.value })} /></Field>
           <div className="section-label">{t('language')}</div>
           <LangSwitch />
+          <div className="section-label">{t('theme')}</div>
+          <ThemeSwitch />
+          <p className="hint">{t('theme_hint')}</p>
           <div className="section-label">{t('slip_options')}</div>
           <label className="check"><input type="checkbox" disabled={dis} checked={set.slipShowQr} onChange={(e) => setSet({ ...set, slipShowQr: e.target.checked })} /> {t('slip_qr')}</label>
           <label className="check"><input type="checkbox" disabled={dis} checked={set.slipKarigarCopy} onChange={(e) => setSet({ ...set, slipKarigarCopy: e.target.checked })} /> {t('slip_karigar')}</label>

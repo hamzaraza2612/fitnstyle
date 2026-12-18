@@ -45,6 +45,9 @@ export function DownloadView() {
           </div>
           {device === 'desktop' && (
             <div className="dl-qr">
+              <h3>{t('dl_laptop')}</h3>
+              {canPrompt && !installed ? <button className="btn gold dl-btn" onClick={() => void prompt()}><Icon name="download" />{t('inst_desktop')}</button> : <p className="dl-desk">{t('inst_desk_steps')}</p>}
+              <hr />
               {qr && <div className="dl-qr-img" dangerouslySetInnerHTML={{ __html: qr }} />}
               <p>{t('dl_desktop')}</p>
             </div>

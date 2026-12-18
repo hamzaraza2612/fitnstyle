@@ -1,5 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import { cookies, headers } from 'next/headers';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
 import '@fontsource/montserrat/400.css';
 import '@fontsource/montserrat/500.css';
 import '@fontsource/montserrat/600.css';
@@ -37,6 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const THEME_BOOT = `try{if(/^\\/(app|login|signup|setup|admin)(\\/|$)/.test(location.pathname)){var t=localStorage.getItem('fns-theme')||'system';if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;}}catch(e){}`;
+
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0A1325' };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -49,6 +55,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         {/* Runtime config for the browser (public values only: the anon key is meant to be public). */}
         <script dangerouslySetInnerHTML={{ __html: `window.__FNS=${JSON.stringify(serverPublicConfig()).replace(/</g, '\\u003c')}` }} />
+        {/* App light / dark mode, set before the first paint so there is no flash. The website keeps its own look. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
       </head>
       <body>
         <LangProvider initial={lang}>{children}</LangProvider>

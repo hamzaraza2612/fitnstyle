@@ -2,6 +2,10 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { useAppTheme } from '@/lib/theme';
+import { ThemeButton, ThemeSwitch } from '@/components/ThemeSwitch';
+import { UpdateBar } from '@/components/UpdateBar';
+import { DesktopInstall } from '@/components/InstallApp';
 import { StoreProvider, useStore } from '@/lib/store';
 import { usePlatform } from '@/lib/platform';
 import { LangSwitch, useLang } from '@/lib/lang';
@@ -28,6 +32,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const { t, lang } = useLang();
   const platform = usePlatform();
   const path = usePathname();
+  useAppTheme();
   const router = useRouter();
   const [more, setMore] = useState(false);
   const karigar = st.role === 'karigar';
@@ -61,6 +66,8 @@ function Shell({ children }: { children: React.ReactNode }) {
           {st.isAdmin && <Link href="/admin"><Icon name="admin" /><span>{t('nav_admin')}</span></Link>}
         </nav>
         <div className="side-foot">
+          <DesktopInstall />
+          <ThemeSwitch />
           <LangSwitch className="dark" />
           <button className="side-logout" onClick={st.logout}><Icon name="logout" />{st.demo ? t('back') : t('logout')}</button>
         </div>
@@ -69,9 +76,10 @@ function Shell({ children }: { children: React.ReactNode }) {
       <div className="main-wrap">
         <header className="topbar">
           <Link href="/app" aria-label="FitNStyle"><Logo /></Link>
-          <div className="topbar-r"><LangSwitch className="dark" /><Link href="/app/settings" aria-label={t('nav_settings')}><Icon name="settings" /></Link></div>
+          <div className="topbar-r"><ThemeButton /><LangSwitch className="dark" /><Link href="/app/settings" aria-label={t('nav_settings')}><Icon name="settings" /></Link></div>
         </header>
         <Tape className="mtape" />
+        <UpdateBar />
         {platform.announcement.on && (platform.announcement[lang] || platform.announcement.en) && <div className={`banner ${platform.announcement.tone === 'warn' ? 'bad' : 'notice'}`} role="status">{platform.announcement[lang] || platform.announcement.en}</div>}
         {st.demo && <div className="banner demo">{t('demo_banner')} <Link href="/signup">{t('demo_signup')}</Link></div>}
         {!st.demo && st.access.mode === 'trial' && st.canManage && st.access.daysLeft <= 5 && <div className="banner">{t('trial_left', { n: st.access.daysLeft })} <Link href="/app/billing">{t('choose_plan')}</Link></div>}
