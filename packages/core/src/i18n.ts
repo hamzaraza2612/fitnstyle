@@ -323,6 +323,8 @@ const en = {
   inst_desktop: 'Install on this computer',
   inst_desk_steps: 'In Chrome or Edge, click the install icon at the right of the address bar, or open the menu and choose “Install FitNStyle”. On a Mac with Safari: File → Add to Dock.',
   dl_laptop: 'Laptop and computer',
+  family_add_hint: 'Add family member (son, brother…) with their own measurements',
+  measurements_unit: 'Measurements ({u})',
 } as const;
 
 export type I18nKey = keyof typeof en;
@@ -650,6 +652,8 @@ const ur: Record<I18nKey, string> = {
   inst_desktop: 'اس کمپیوٹر پر انسٹال کریں',
   inst_desk_steps: 'کروم یا ایج میں ایڈریس بار کے دائیں طرف انسٹال کا نشان دبائیں، یا مینیو میں “Install FitNStyle” چنیں۔ میک پر سفاری میں: File → Add to Dock۔',
   dl_laptop: 'لیپ ٹاپ اور کمپیوٹر',
+  family_add_hint: 'فیملی ممبر شامل کریں (بیٹا، بھائی…) ان کے اپنے ناپ کے ساتھ',
+  measurements_unit: 'ناپ ({u})',
 };
 
 export const DICT: Record<Lang, Record<I18nKey, string>> = { en, ur };

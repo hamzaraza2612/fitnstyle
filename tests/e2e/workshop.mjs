@@ -86,7 +86,7 @@ await step('family and measurement history', async () => {
   // Unit is cm now: 101.6 cm = 40 in
   await P.fill('#m-sk-k_len', '101.6'); await P.fill('#m-sk-chest', '106.7');
   await P.click('.sheet-foot button:has-text("Save")'); await P.waitForTimeout(900);
-  await P.click('.family button.add');
+  await P.click('.famlink, .family button.add');
   await P.fill('#fm-n', 'Hassan'); await P.selectOption('#fm-r', 'son');
   await P.click('.famadd button:has-text("Add")');
   await P.fill('#m-sk-k_len', '81.3');

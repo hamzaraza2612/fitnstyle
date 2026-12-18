@@ -392,10 +392,13 @@ function CustomerForm({ id, returnToOrder }: { id: string | null; returnToOrder?
         <Field label={t('notes')} id="cf-no"><input id="cf-no" value={c.notes} placeholder={t('cust_notes_ph')} onChange={(e) => setC({ ...c, notes: e.target.value })} /></Field>
       </div>
 
-      {F.family && <>
+      {F.family && !(c.family || []).length && !adding && (
+        <button type="button" className="linkbtn small famlink" onClick={() => setAdding({ name: '', relation: 'son' })}><Icon name="plus" />{t('family_add_hint')}</button>
+      )}
+      {F.family && ((c.family || []).length > 0 || adding) && <>
       <div className="section-label">{t('family')}</div>
       <div className="family" role="tablist" aria-label={t('family')}>
-        <button role="tab" aria-selected={member === ''} className={member === '' ? 'on' : ''} onClick={() => setMember('')}>{c.name || t('family_self')} <small>{t('family_self')}</small></button>
+        <button role="tab" aria-selected={member === ''} className={member === '' ? 'on' : ''} onClick={() => setMember('')}>{c.name.trim() ? <>{c.name} <small>{t('family_self')}</small></> : t('family_self')}</button>
         {(c.family || []).map((m) => (
           <button key={m.id} role="tab" aria-selected={member === m.id} className={member === m.id ? 'on' : ''} onClick={() => setMember(m.id)}>
             {m.name} <small>{t(`rel_${m.relation}` as 'rel_son')}</small>
@@ -417,7 +420,7 @@ function CustomerForm({ id, returnToOrder }: { id: string | null; returnToOrder?
       </>}
 
       <div className="section-label row-between">
-        <span>{t('measurements_for', { name: who, u: t(`unit_${unit}`) })}</span>
+        <span>{(c.family || []).length ? t('measurements_for', { name: who, u: t(`unit_${unit}`) }) : t('measurements_unit', { u: t(`unit_${unit}`) })}</span>
         <span className="row-gap">
           {member && <button className="linkbtn small" onClick={() => removeMember(member)}>{t('remove_member')}</button>}
           <UnitSwitch unit={unit} onChange={setUnit} />
