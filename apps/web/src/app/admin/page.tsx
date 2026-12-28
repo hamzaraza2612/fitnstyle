@@ -9,8 +9,9 @@ import { Users } from '@/components/admin/Users';
 import { Payments } from '@/components/admin/Payments';
 import { Settings } from '@/components/admin/Settings';
 import { Activity } from '@/components/admin/Activity';
+import { Marketing } from '@/components/admin/Marketing';
 
-const TABS = [['overview', 'Overview'], ['shops', 'Shops'], ['users', 'Users'], ['payments', 'Payments'], ['settings', 'Settings'], ['activity', 'Activity log']] as const;
+const TABS = [['overview', 'Overview'], ['shops', 'Shops'], ['users', 'Users'], ['payments', 'Payments'], ['marketing', 'Marketing'], ['settings', 'Settings'], ['activity', 'Activity log']] as const;
 type Tab = (typeof TABS)[number][0];
 
 /** Owner console: every shop, user and payment, and the platform settings. English only (for the business owner). */
@@ -85,6 +86,7 @@ export default function Admin() {
             {tab === 'shops' && <Shops openShop={setShop} reloadKey={reloadKey} />}
             {tab === 'users' && <Users me={me} openShop={setShop} />}
             {tab === 'payments' && <Payments openShop={setShop} />}
+            {tab === 'marketing' && <Marketing />}
             {tab === 'settings' && <Settings />}
             {tab === 'activity' && <Activity />}
           </>

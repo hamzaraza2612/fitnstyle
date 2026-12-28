@@ -7,7 +7,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  * Browser: the root layout writes the public values into window.__FNS before the app starts.
  * NEXT_PUBLIC_* variables still work as a fallback for a Vercel + Supabase Cloud setup.
  */
-export type PublicConfig = { supabaseUrl: string; anonKey: string; siteUrl: string; supportWa: string };
+export type PublicConfig = { supabaseUrl: string; anonKey: string; siteUrl: string; supportWa: string; metaPixel?: string };
 
 declare global {
   interface Window { __FNS?: Partial<PublicConfig> }
@@ -24,6 +24,7 @@ export function serverPublicConfig(): PublicConfig {
     anonKey: process.env.ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
     siteUrl: site,
     supportWa: process.env.SUPPORT_WHATSAPP || process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || '923000000000',
+    metaPixel: (process.env.META_PIXEL_ID || '').replace(/\D/g, ''),
   };
 }
 
@@ -35,6 +36,7 @@ export function publicConfig(): PublicConfig {
     anonKey: w.anonKey || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
     siteUrl: clean(w.siteUrl || process.env.NEXT_PUBLIC_SITE_URL || window.location.origin),
     supportWa: w.supportWa || process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP || '923000000000',
+    metaPixel: w.metaPixel || '',
   };
 }
 

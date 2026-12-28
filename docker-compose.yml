@@ -155,7 +155,8 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
-    image: fitnstyle-web:latest
+    # Ready-made image from GitHub (fast updates): set WEB_IMAGE=ghcr.io/<owner>/fitnstyle-web:latest in .env
+    image: ${WEB_IMAGE:-fitnstyle-web:latest}
     depends_on:
       migrate: { condition: service_completed_successfully }
     environment:
@@ -165,6 +166,11 @@ services:
       SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPPORT_WHATSAPP: ${SUPPORT_WHATSAPP:-923000000000}
       GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+      # Meta ads. Pixel ID and domain code can also be set in Owner console → Marketing; the token only here.
+      META_PIXEL_ID: ${META_PIXEL_ID:-}
+      META_DOMAIN_VERIFICATION: ${META_DOMAIN_VERIFICATION:-}
+      META_CAPI_TOKEN: ${META_CAPI_TOKEN:-}
+      META_TEST_EVENT_CODE: ${META_TEST_EVENT_CODE:-}
       # Mobile + PIN logins. Set once before the first PIN account and never change it.
       PIN_SECRET: ${PIN_SECRET:-}
       # Order emails to customers (Settings → Email customers). Same SMTP as sign-up emails.

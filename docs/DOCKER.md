@@ -145,6 +145,29 @@ crontab -e
 
 Backup `backups/<tareekh>/` mein banta hai: `database.dump`, `storage.tar.gz` (tasveerein) aur `env.backup`. Aakhri 14 backups rakhe jate hain. Behtar hai ke `backups/` folder kabhi kabhi server se bahar bhi copy kar lein (Google Drive, apna computer).
 
+## Tez update (build ki zaroorat nahi)
+
+Har push par GitHub khud web image bana deta hai (`.github/workflows/web-image.yml`). Server par build ki jagah sirf download:
+
+1. GitHub → Settings → Developer settings → *Personal access tokens (classic)* → `read:packages` wala token banayein.
+2. Server par aik dafa:
+   ```sh
+   echo TOKEN | docker login ghcr.io -u hamzaraza2612 --password-stdin
+   ```
+3. `.env` mein:
+   ```
+   WEB_IMAGE=ghcr.io/hamzaraza2612/fitnstyle-web:latest
+   ```
+4. Ab har update:
+   ```sh
+   git pull
+   docker compose run --rm migrate
+   docker compose pull web && docker compose up -d web
+   ```
+   (GitHub → Actions mein "web image" green ho jaye, phir pull karein. Is mein ~1 minute lagta hai.)
+
+Agar server par hi build karna ho to bhi ab tez hai: npm downloads aur Next.js build cache ab yaad rehte hain. Pehla build pehle jitna, baad wale build kuch second mein (jab sirf code badla ho).
+
 ## Workshop update (December 2026) — server par kya karna hai
 
 ```sh

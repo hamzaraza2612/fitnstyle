@@ -8,6 +8,7 @@ import { supportWa } from '@/lib/supabase';
 import { usePlatform } from '@/lib/platform';
 import { PeriodToggle, PlanCards } from '@/components/PlanCards';
 import { InstallBanner, InstallLink, useServiceWorker } from '@/components/InstallApp';
+import { WhatsAppFloat } from '@/components/WhatsAppFloat';
 import { Icon, Logo } from '@/components/ui';
 import { LiveDemo } from './LiveDemo';
 import { LazyVideo } from './LazyVideo';
@@ -200,6 +201,7 @@ export function Home() {
         </div>
       </section>
       <SiteFooter />
+      <WhatsAppFloat />
       <InstallBanner />
     </div>
   );

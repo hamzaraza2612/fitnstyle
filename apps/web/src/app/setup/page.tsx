@@ -1,4 +1,5 @@
 'use client';
+import { getSource, track } from '@/lib/track';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { defaultSettings, translate } from '@fitnstyle/core';
@@ -38,6 +39,10 @@ export default function Setup() {
     setBusy(false);
     if (error) { setErr(error.message); return; }
     try { localStorage.setItem('fns-shop', String(data)); } catch {}
+    // Which ad or link brought this shop (Owner console → Marketing), and the "trial started" ad event.
+    const src = getSource();
+    if (src) await sb().rpc('set_signup_source', { p_shop: data, p_source: src }).then(() => {}, () => {});
+    track('StartTrial', { currency: 'PKR', value: 0, predicted_ltv: 11988 });
     router.replace('/app');
   };
 

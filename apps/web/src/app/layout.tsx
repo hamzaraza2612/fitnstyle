@@ -17,9 +17,12 @@ import { LangProvider } from '@/lib/lang';
 import type { Lang } from '@fitnstyle/core';
 import { serverPublicConfig } from '@/lib/supabase';
 import { SEO, siteUrl } from '@/lib/seo';
+import { MetaPixel } from '@/components/MetaPixel';
+import { serverMarketing } from '@/lib/platform-server';
 
 export async function generateMetadata(): Promise<Metadata> {
   const google = process.env.GOOGLE_SITE_VERIFICATION;
+  const fbVerify = (await serverMarketing()).meta_domain_verification;
   return {
     metadataBase: new URL(siteUrl()),
     title: { default: SEO.en.title, template: '%s | FitNStyle' },
@@ -38,6 +41,9 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(google ? { verification: { google } } : {}),
     formatDetection: { telephone: false },
     manifest: '/manifest.webmanifest',
+    // iPhone / iPad: "Add to Home Screen" opens full screen like an app, with our name and icon.
+    appleWebApp: { capable: true, title: 'FitNStyle', statusBarStyle: 'black-translucent' },
+    other: { 'mobile-web-app-capable': 'yes', ...(fbVerify ? { 'facebook-domain-verification': fbVerify } : {}) },
   };
 }
 
@@ -60,6 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <LangProvider initial={lang}>{children}</LangProvider>
+        <MetaPixel />
       </body>
     </html>
   );

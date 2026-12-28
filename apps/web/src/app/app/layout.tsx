@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import { useAppTheme } from '@/lib/theme';
 import { ThemeButton, ThemeSwitch } from '@/components/ThemeSwitch';
 import { UpdateBar } from '@/components/UpdateBar';
-import { DesktopInstall } from '@/components/InstallApp';
+import { registerSW } from '@/lib/sw';
+import { DesktopInstall, InstallBanner } from '@/components/InstallApp';
 import { StoreProvider, useStore } from '@/lib/store';
 import { usePlatform } from '@/lib/platform';
 import { LangSwitch, useLang } from '@/lib/lang';
@@ -42,7 +43,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (st.demo || !('serviceWorker' in navigator) || process.env.NODE_ENV !== 'production') return;
     // Needed for "Install app" too. The Offline mode switch controls saving work without internet (the queue).
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    registerSW();
   }, [st.demo]);
   // A karigar login opens on their own work list.
   useEffect(() => { if (st.ready && karigar && (path === '/app' || path === '/app/')) router.replace('/app/my-work'); }, [st.ready, karigar, path, router]);
@@ -80,6 +81,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         </header>
         <Tape className="mtape" />
         <UpdateBar />
+        {!st.demo && <InstallBanner />}
         {platform.announcement.on && (platform.announcement[lang] || platform.announcement.en) && <div className={`banner ${platform.announcement.tone === 'warn' ? 'bad' : 'notice'}`} role="status">{platform.announcement[lang] || platform.announcement.en}</div>}
         {st.demo && <div className="banner demo">{t('demo_banner')} <Link href="/signup">{t('demo_signup')}</Link></div>}
         {!st.demo && st.access.mode === 'trial' && st.canManage && st.access.daysLeft <= 5 && <div className="banner">{t('trial_left', { n: st.access.daysLeft })} <Link href="/app/billing">{t('choose_plan')}</Link></div>}

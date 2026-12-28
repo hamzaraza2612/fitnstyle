@@ -160,38 +160,47 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           return;
         }
         const client = sb();
-        const { data: s } = await client.auth.getSession();
-        if (!s.session) { router.replace('/login'); return; }
         const pickFrom = (list: ShopRef[]) => {
           let pick = list[0];
           try { const saved = localStorage.getItem('fns-shop'); const f = list.find((x) => x.id === saved); if (f) pick = f; } catch {}
           return pick;
         };
-        const useOffline = (await loadPlatform()).features?.offline !== false;
+        const platformNow = await Promise.race([loadPlatform(), new Promise<null>((r) => setTimeout(() => r(null), 2500))]);
+        const useOffline = platformNow?.features?.offline !== false;
         const wrap = (pick: ShopRef): SyncBackend => useOffline
           ? withOffline(createCloudBackend(pick.id, pick.role), pick.id, setPendingSync)
           : createCloudBackend(pick.id, pick.role);
-        // No internet: open the copy saved on this device.
-        const openOffline = async () => {
-          if (!useOffline) return false;
+
+        // 1) Open straight away from the copy saved on this device (fast start, and works with no internet).
+        let shown = false;
+        if (useOffline) {
           const boot = await loadBoot();
           const pick = boot?.shops?.length ? pickFrom(boot.shops) : null;
           const snap = pick ? await loadSnapshot(pick.id) : undefined;
-          if (!boot || !pick || !snap) return false;
-          const b = wrap(pick);
-          if (cancelled) return true;
-          setUserEmail(boot.email); setIsAdmin(boot.isAdmin); setShops(boot.shops); setBackend(b);
-          setData(norm(snap)); setOffline(true);
-          setPendingSync((await b.pending?.()) || 0); setReady(true);
-          return true;
-        };
-        if (!isOnline() && (await openOffline())) return;
+          if (boot && pick && snap && !cancelled) {
+            const b = wrap(pick);
+            setUserEmail(boot.email); setIsAdmin(boot.isAdmin); setShops(boot.shops); setBackend(b);
+            setData(norm(snap)); setOffline(!isOnline());
+            setPendingSync((await b.pending?.()) || 0); setReady(true);
+            shown = true;
+            if (isOnline()) document.documentElement.dataset.syncing = '1';
+          }
+        }
+        if (shown && !isOnline()) return; // the 'online' event syncs and refreshes later
+
+        // 2) Check the sign-in and read fresh data from the server.
+        const { data: sd, error: se } = await client.auth.getSession().catch((e) => ({ data: { session: null }, error: e }));
+        const session = sd.session;
+        if (!session) {
+          if (shown && (!isOnline() || (se && isNetworkError(se)))) { setOffline(true); return; }
+          router.replace('/login'); return;
+        }
         try {
-          setUserEmail(s.session.user.email || '');
+          setUserEmail(session.user.email || '');
           await client.rpc('accept_invites');
           const [{ data: mem, error: e1 }, { data: prof }] = await Promise.all([
-            client.from('shop_members').select('role, shop_id, shops(name)').eq('user_id', s.session.user.id),
-            client.from('profiles').select('is_admin').eq('id', s.session.user.id).single(),
+            client.from('shop_members').select('role, shop_id, shops(name)').eq('user_id', session.user.id),
+            client.from('profiles').select('is_admin').eq('id', session.user.id).single(),
           ]);
           if (e1) throw new Error(e1.message);
           setIsAdmin(!!prof?.is_admin);
@@ -206,10 +215,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           if (n && b.flush) await b.flush();
           const d = await b.load();
           if (cancelled) return;
-          void saveBoot({ email: s.session.user.email || '', isAdmin: !!prof?.is_admin, shops: list });
-          setShops(list); setBackend(b); setData(norm(d)); setPendingSync((await b.pending?.()) || 0); setReady(true);
+          void saveBoot({ email: session.user.email || '', isAdmin: !!prof?.is_admin, shops: list });
+          setShops(list); setBackend(b); setData(norm(d)); setOffline(false); setPendingSync((await b.pending?.()) || 0); setReady(true);
+          // Fresh from the server (the saved copy shown first, if any, is now replaced).
+          delete document.documentElement.dataset.syncing;
+          document.documentElement.dataset.fresh = '1';
         } catch (e) {
-          if (isNetworkError(e) && (await openOffline())) return;
+          delete document.documentElement.dataset.syncing;
+          if (isNetworkError(e)) { if (shown) { setOffline(true); return; } }
           throw e;
         }
       } catch (e) {
@@ -227,8 +240,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   /* ---------- offline copy and sync ---------- */
   useEffect(() => {
     if (!ready || backend.kind !== 'cloud' || !data.shop.id || !backend.flush) return;
-    const h = setTimeout(() => { void saveSnapshot(data); }, 800);
-    return () => clearTimeout(h);
+    const h = setTimeout(() => { void saveSnapshot(data); }, 150);
+    const now = () => { void saveSnapshot(data); };
+    window.addEventListener('pagehide', now);
+    return () => { clearTimeout(h); window.removeEventListener('pagehide', now); };
   }, [data, ready, backend.kind]);
 
   const syncNow = useCallback(async () => {
@@ -263,7 +278,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         else setData(norm(await backend.load()));
       } catch { /* stay on what we have; next round tries again */ } finally { busy = false; }
     };
-    const every = setInterval(pull, 45_000);
+    const every = setInterval(pull, 60_000);
     const back = () => { if (document.visibilityState === 'visible') void pull(); };
     document.addEventListener('visibilitychange', back);
     window.addEventListener('focus', back);

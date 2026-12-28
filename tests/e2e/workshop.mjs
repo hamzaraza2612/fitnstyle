@@ -198,7 +198,7 @@ await step('stock and counter sale', async () => {
 });
 
 await step('backup and import', async () => {
-  await P.goto(`${BASE}/app/settings`);
+  await P.goto(`${BASE}/app/settings`); await P.waitForSelector('html[data-fresh="1"] #backup');
   const [dl] = await Promise.all([P.waitForEvent('download'), P.click('#backup button:has-text("Download backup")')]);
   const b = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
   ok(b.app === 'fitnstyle' && b.customers.length === 1 && b.sales.length === 1 && b.karigar_ledger.length === 1, 'backup has customers, sales and karigar ledger');
@@ -321,7 +321,7 @@ await step('free plan limit', async () => {
   await rest('PATCH', `shops?id=eq.${shopId}`, { trial_ends_at: '2020-01-01T00:00:00Z', paid_until: null });
   const ps0 = (await rest('GET', 'platform_settings?id=eq.1&select=data')).data[0].data;
   await rest('PATCH', 'platform_settings?id=eq.1', { data: { ...ps0, free_plan: { on: true, max_customers: 3, max_orders: 30 } } });
-  await P.goto(`${BASE}/app/customers`); await P.waitForSelector('.page-head');
+  await P.goto(`${BASE}/app/customers`); await P.waitForSelector('html[data-fresh="1"] .page-head');
   ok((await P.locator('.banner.notice').allInnerTexts()).join(' ').includes('Free plan'), 'free plan banner');
   await P.click('.page-head button:has-text("New customer")');
   await P.fill('#cf-n', 'Fourth Customer');

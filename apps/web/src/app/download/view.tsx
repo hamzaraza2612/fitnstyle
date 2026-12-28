@@ -4,7 +4,7 @@ import Link from 'next/link';
 import QRCode from 'qrcode';
 import { useLang } from '@/lib/lang';
 import { SiteFooter, SiteHeader } from '@/components/site/Site';
-import { InstallSteps, useInstall, useServiceWorker } from '@/components/InstallApp';
+import { InstallSteps, IosGuide, useInstall, useServiceWorker } from '@/components/InstallApp';
 import { Icon } from '@/components/ui';
 
 export function DownloadView() {
@@ -16,7 +16,8 @@ export function DownloadView() {
   useEffect(() => {
     QRCode.toString(`${window.location.origin}/download`, { type: 'svg', margin: 2, width: 200, color: { dark: '#0A1325', light: '#FFFFFF' } }).then(setQr).catch(() => {});
   }, []);
-  const go = async () => { if (canPrompt) await prompt(); else setHelp(true); };
+  const [guide, setGuide] = useState(false);
+  const go = async () => { if (canPrompt) await prompt(); else if (device === 'ios') setGuide(true); else setHelp(true); };
   return (
     <div className="site">
       <SiteHeader />
@@ -35,6 +36,7 @@ export function DownloadView() {
               <>
                 {device !== 'inapp' && <button className="btn gold lg dl-btn" onClick={go}><Icon name="download" />{t('inst_btn')} FitNStyle</button>}
                 {(help || device === 'ios' || device === 'inapp') && <InstallSteps device={device} />}
+                {guide && <IosGuide onClose={() => setGuide(false)} />}
               </>
             ) : (
               <div className="dl-split">

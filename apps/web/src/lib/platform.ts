@@ -16,6 +16,8 @@ export interface PlatformSettings {
   free_plan: { on: boolean; max_customers: number; max_orders: number };
   /** Owner console switches for every shop. */
   features: Features;
+  /** Meta (Facebook / Instagram) ads and the website WhatsApp button. */
+  marketing: { meta_pixel_id: string; meta_domain_verification: string; whatsapp_button: boolean; whatsapp_text: string };
 }
 
 export const FEATURE_KEYS = [
@@ -34,6 +36,7 @@ export const DEFAULT_PLATFORM: PlatformSettings = {
   announcement: { on: false, tone: 'info', en: '', ur: '' },
   free_plan: { on: true, max_customers: 30, max_orders: 30 },
   features: ALL_ON,
+  marketing: { meta_pixel_id: '', meta_domain_verification: '', whatsapp_button: true, whatsapp_text: 'Assalam o Alaikum, mujhe FitNStyle ke baare mein maloomat chahiye.' },
   plans: Object.fromEntries(PLANS.map((p) => [p.key, { monthly: p.monthly, yearly: p.yearly, max_users: p.maxUsers, max_orders: p.maxOrdersPerMonth }])) as PlatformSettings['plans'],
 };
 
@@ -57,7 +60,7 @@ export function loadPlatform(force = false): Promise<PlatformSettings> {
     try {
       const { data, error } = await sb().rpc('get_platform_settings');
       const d = data as PlatformSettings | null;
-      cache = error || !d ? DEFAULT_PLATFORM : { ...DEFAULT_PLATFORM, ...d, free_plan: { ...DEFAULT_PLATFORM.free_plan, ...(d.free_plan || {}) }, features: { ...ALL_ON, ...(d.features || {}) } };
+      cache = error || !d ? DEFAULT_PLATFORM : { ...DEFAULT_PLATFORM, ...d, free_plan: { ...DEFAULT_PLATFORM.free_plan, ...(d.free_plan || {}) }, features: { ...ALL_ON, ...(d.features || {}) }, marketing: { ...DEFAULT_PLATFORM.marketing, ...(d.marketing || {}) } };
     } catch {
       cache = DEFAULT_PLATFORM;
     }

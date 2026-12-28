@@ -325,6 +325,13 @@ const en = {
   dl_laptop: 'Laptop and computer',
   family_add_hint: 'Add family member (son, brother…) with their own measurements',
   measurements_unit: 'Measurements ({u})',
+  ios_title: 'Add FitNStyle to your Home Screen',
+  ios_step1: 'Tap the Share button at the bottom of the screen (or ⋯ then Share)',
+  ios_step1_top: 'Tap the Share button at the top right',
+  ios_step2: 'Choose “Add to Home Screen”',
+  ios_step3: 'Tap “Add”. The FitNStyle icon appears on your Home Screen.',
+  ios_note: 'Apple only allows apps from outside the App Store this way. It takes 10 seconds and updates itself.',
+  wa_float: 'Chat on WhatsApp',
 } as const;
 
 export type I18nKey = keyof typeof en;
@@ -654,6 +661,13 @@ const ur: Record<I18nKey, string> = {
   dl_laptop: 'لیپ ٹاپ اور کمپیوٹر',
   family_add_hint: 'فیملی ممبر شامل کریں (بیٹا، بھائی…) ان کے اپنے ناپ کے ساتھ',
   measurements_unit: 'ناپ ({u})',
+  ios_title: 'FitNStyle کو ہوم اسکرین پر لائیں',
+  ios_step1: 'اسکرین کے نیچے شیئر کا بٹن دبائیں (یا ⋯ پھر Share)',
+  ios_step1_top: 'اوپر دائیں طرف شیئر کا بٹن دبائیں',
+  ios_step2: '“Add to Home Screen” چنیں',
+  ios_step3: '“Add” دبائیں۔ FitNStyle کا آئیکن ہوم اسکرین پر آ جائے گا۔',
+  ios_note: 'ایپل اسٹور کے باہر کی ایپ صرف اسی طرح لگانے دیتا ہے۔ 10 سیکنڈ لگتے ہیں اور ایپ خود اپڈیٹ ہوتی ہے۔',
+  wa_float: 'واٹس ایپ پر بات کریں',
 };
 
 export const DICT: Record<Lang, Record<I18nKey, string>> = { en, ur };

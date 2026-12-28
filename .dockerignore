@@ -11,3 +11,10 @@ volumes
 backups
 *.log
 tests
+docs
+.github
+**/*.md
+!apps/web/**/*.md
+**/.DS_Store
+**/coverage
+**/tests/e2e/shots

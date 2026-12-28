@@ -236,9 +236,9 @@ await step('expenses and reports', async () => {
   await P.goto(`${BASE}/app/expenses`);
   await P.selectOption('#ex-c', 'rent'); await P.fill('#ex-a', '25000');
   await P.click('button:has-text("Add expense")');
-  await P.waitForTimeout(700); await P.reload(); await P.waitForSelector('.page-head');
+  await P.waitForTimeout(700); await P.reload(); await P.waitForSelector('html[data-fresh="1"] .page-head');
   ok((await P.locator('.list').innerText()).includes('25,000'), 'expense saved');
-  await P.goto(`${BASE}/app/reports`); await P.waitForSelector('.netbar');
+  await P.goto(`${BASE}/app/reports`); await P.waitForSelector('html[data-fresh="1"] .netbar');
   const rep = await P.locator('.netbar').innerText();
   ok(rep.includes('3,000') && rep.includes('25,000'), 'report shows money received and expenses', rep.replace(/\s+/g, ' '));
   const barH = await P.locator('.bar .track').first().evaluate((e) => e.getBoundingClientRect().height);
@@ -342,7 +342,7 @@ await step('jazzcash', async () => {
   const days = (new Date(shop.paid_until) - Date.now()) / 86400000;
   ok(shop.plan === 'pro' && days > 29 && days < 31, 'plan is Pro for 30 days, and a repeated callback does not add more', `${shop.plan} ${days.toFixed(1)}`);
   await P.unroute('**/sandbox.jazzcash.com.pk/**');
-  await P.goto(`${BASE}/app/billing?pay=ok`); await P.waitForSelector('.banner.ok');
+  await P.goto(`${BASE}/app/billing?pay=ok`); await P.waitForSelector('html[data-fresh="1"] .banner.ok');
   ok((await P.locator('.page-head .sub').innerText()).includes('Active until'), 'billing page shows the paid plan');
   ok((await P.locator('.list').innerText()).includes('paid'), 'payment history lists the paid payment');
   await shot(P, '06-billing-paid');
@@ -453,7 +453,7 @@ await step('expiry', async () => {
   {
     const { page, ctx } = await newPage();
     await page.goto(`${BASE}/login`); await page.click('.authtabs [role=tab]:nth-child(2)'); await page.fill('#l-e', OTHER); await page.fill('#l-p', PW);
-    await page.click('button:has-text("Log in")'); await page.waitForURL(/\/app$/); await page.waitForSelector('.page-head');
+    await page.click('button:has-text("Log in")'); await page.waitForURL(/\/app$/); await page.waitForSelector('html[data-fresh="1"] .page-head');
     ok((await page.locator('.banner.notice').allInnerTexts()).join(' ').includes('Free plan'), 'ended trial moves to the free plan banner');
     const tokF = await tokenFor(OTHER);
     const wf = await rest('POST', 'customers', { shop_id: bilal, name: 'free plan write' }, asUser(tokF));

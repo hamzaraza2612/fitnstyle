@@ -7,6 +7,7 @@ import { useLang } from '@/lib/lang';
 import { sb } from '@/lib/supabase';
 import { PeriodToggle, PlanCards } from '@/components/PlanCards';
 import { usePlatform } from '@/lib/platform';
+import { track } from '@/lib/track';
 
 type Hist = { id: string; gateway: string; plan: string; period: string; amount: number; status: string; created_at: string };
 
@@ -40,6 +41,7 @@ function Billing() {
     setBusy(p.key + gateway);
     try {
       const { data: s } = await sb().auth.getSession();
+      track('InitiateCheckout', { currency: 'PKR', value: period === 'yearly' ? p.yearly : p.monthly, content_name: `${p.key} ${period}` });
       const r = await fetch(`/api/pay/${gateway}/start`, {
         method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${s.session?.access_token || ''}` },
         body: JSON.stringify({ shopId: data.shop.id, plan: p.key, period }),

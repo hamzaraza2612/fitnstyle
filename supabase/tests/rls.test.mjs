@@ -227,3 +227,14 @@ ok((await as(A, `select public.restore_backup('${shopA}', $1, false)`, [JSON.str
 ok((await as(A, `select public.restore_backup_run('${shopA}', $1, false)`, [JSON.stringify(bk)])).error, 'the inner restore cannot be called directly');
 await sysq(`update platform_settings set data = data || '{"features":{"stock":true,"karigar_login":true,"backup_restore":true}}' where id=1`);
 ok(!(await as(A, `insert into inventory_items (shop_id,name) values ('${shopA}','Cloth')`)).error, 'stock works again when switched back on');
+
+// ---------------------------------------------------------------- marketing
+const mk = (await as(null, `select public.get_platform_settings() as s`))[0].s.marketing;
+ok(mk && mk.meta_pixel_id === '' && mk.whatsapp_button === true, 'marketing settings have defaults');
+ok(!(await as(A, `select public.set_signup_source('${shopA}', '{"utm_source":"facebook","utm_campaign":"eid","evil":"x"}'::jsonb)`)).error, 'owner saves where the shop came from');
+const src1 = (await sysq(`select signup_source from shops where id='${shopA}'`)).rows[0].signup_source;
+ok(src1.utm_source === 'facebook' && !('evil' in src1), 'only known source fields are kept');
+await as(A, `select public.set_signup_source('${shopA}', '{"utm_source":"google"}'::jsonb)`);
+ok((await sysq(`select signup_source->>'utm_source' as s from shops where id='${shopA}'`)).rows[0].s === 'facebook', 'first source is kept, not overwritten');
+ok((await as(B, `select public.set_signup_source('${shopA}', '{"utm_source":"x"}'::jsonb)`)).error, 'another user cannot set it');
+ok((await as(A, `select public.admin_marketing(30)`)).error, 'marketing report is for the platform owner only');

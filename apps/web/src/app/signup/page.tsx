@@ -7,6 +7,7 @@ import { sb, supabaseConfigured, siteUrl } from '@/lib/supabase';
 import { AuthCard } from '@/components/AuthCard';
 import { Field } from '@/components/ui';
 import { AuthTabs, PhoneForm } from '@/components/PhoneAuth';
+import { track } from '@/lib/track';
 import { useFeature } from '@/lib/platform';
 
 export default function Signup() {
@@ -35,6 +36,7 @@ export default function Signup() {
     setBusy(false);
     if (error) { setErr(error.message); return; }
     try { localStorage.removeItem('fns-mode'); } catch {}
+    track('CompleteRegistration', { method: 'email' }, { email: email.trim() });
     if (data.session) router.replace('/setup'); else setSent(true);
   };
 

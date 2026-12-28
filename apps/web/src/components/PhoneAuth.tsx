@@ -4,6 +4,7 @@ import { useLang } from '@/lib/lang';
 import { sb } from '@/lib/supabase';
 import { normalizePk, validPin } from '@/lib/phone';
 import { Field } from './ui';
+import { track } from '@/lib/track';
 
 export function AuthTabs({ mode, setMode }: { mode: 'email' | 'phone'; setMode: (m: 'email' | 'phone') => void }) {
   const { t } = useLang();
@@ -34,6 +35,7 @@ export function PhoneForm({ signup, onDone, disabled }: { signup?: boolean; onDo
         const r = await fetch('/api/phone-signup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ phone: p, pin, name: name.trim() }) });
         if (r.status === 409) { setErr(t('phone_taken')); return; }
         if (!r.ok) { const j = await r.json().catch(() => ({})); setErr(j.error === 'TOO_MANY' ? t('error_generic') : j.error || t('error_generic')); return; }
+        track('CompleteRegistration', { method: 'phone' }, { phone: p });
       }
       const r = await fetch('/api/phone-login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ phone: p, pin }) });
       if (!r.ok) { setErr(r.status === 429 ? t('pin_locked') : t('auth_failed')); return; }

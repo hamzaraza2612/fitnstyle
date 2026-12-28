@@ -3,6 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useLang } from '@/lib/lang';
 import { Icon } from './ui';
+import { registerSW } from '@/lib/sw';
 
 /* --------------------------------------------------------------------------
  * "Install the app" on phones.
@@ -23,6 +24,8 @@ if (typeof window !== 'undefined') {
 }
 
 export type Device = 'android' | 'ios' | 'inapp' | 'desktop';
+/** iPhone Safari keeps Share at the bottom; Chrome, Edge and Firefox on iPhone (and Safari on iPad) keep it at the top. */
+export const iosShareAtTop = () => typeof navigator !== 'undefined' && (/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent) || /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
 function detect(): Device {
   const ua = navigator.userAgent || '';
   if (/FBAN|FBAV|FB_IAB|Instagram|musical_ly|TikTok|BytedanceWebview|Snapchat|Line\/|LinkedInApp|Twitter|; wv\)/i.test(ua)) return 'inapp';
@@ -35,10 +38,7 @@ export const isStandalone = () => typeof window !== 'undefined'
 
 /** Keeps the offline/installer helper registered on the website too: browsers only offer "Install" when it is. */
 export function useServiceWorker() {
-  useEffect(() => {
-    if (!('serviceWorker' in navigator) || process.env.NODE_ENV !== 'production') return;
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  }, []);
+  useEffect(() => { registerSW(); }, []);
 }
 
 export function useInstall() {
@@ -92,6 +92,30 @@ export function InstallSteps({ device }: { device: Device }) {
   );
 }
 
+/** iPhone / iPad: full-screen guide with an arrow pointing at the Share button. Apple does not allow a one-tap install. */
+export function IosGuide({ onClose }: { onClose: () => void }) {
+  const { t } = useLang();
+  const top = iosShareAtTop();
+  return (
+    <div className={`iosguide ${top ? 'top' : 'bottom'}`} role="dialog" aria-modal="true" aria-label={t('inst_title')} onClick={onClose}>
+      <div className="iosguide-card" onClick={(e) => e.stopPropagation()}>
+        <img src="/brand/mark-192.png" alt="" width={56} height={56} />
+        <h3>{t('ios_title')}</h3>
+        <ol>
+          <li><b>1</b><span>{top ? t('ios_step1_top') : t('ios_step1')}</span><span className="ios-share" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" /></svg></span></li>
+          <li><b>2</b><span>{t('ios_step2')}</span><span className="ios-add" aria-hidden="true">⊞</span></li>
+          <li><b>3</b><span>{t('ios_step3')}</span></li>
+        </ol>
+        <p className="muted">{t('ios_note')}</p>
+        <button className="btn sm" onClick={onClose}>{t('close')}</button>
+      </div>
+      <div className="iosguide-arrow" aria-hidden="true">
+        <svg viewBox="0 0 40 60" width="40" height="60"><path d="M20 2v50M6 40l14 16 14-16" fill="none" stroke="#F2C96E" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </div>
+    </div>
+  );
+}
+
 const HIDE_KEY = 'fns-install-hide';
 
 /** Bottom bar on phones: "Get the FitNStyle app". Hidden on computers, inside the installed app, and for 7 days after "Not now". */
@@ -100,12 +124,21 @@ export function InstallBanner() {
   const { device, canPrompt, installed, prompt } = useInstall();
   const [hidden, setHidden] = useState(true);
   const [steps, setSteps] = useState(false);
+  const [guide, setGuide] = useState(false);
+  const [waited, setWaited] = useState(false);
   useEffect(() => {
     try { const until = Number(localStorage.getItem(HIDE_KEY) || 0); setHidden(until > Date.now()); } catch { setHidden(false); }
+    // Android: wait for the browser's own install offer so Install is one tap; show the manual steps only if it never comes.
+    const h = setTimeout(() => setWaited(true), 6000);
+    return () => clearTimeout(h);
   }, []);
   if (!device || device === 'desktop' || installed || hidden) return null;
+  if (device === 'android' && !canPrompt && !waited) return null;
   const later = () => { try { localStorage.setItem(HIDE_KEY, String(Date.now() + 7 * 864e5)); } catch {} setHidden(true); };
-  const go = async () => { if (canPrompt) { if (await prompt()) setHidden(true); } else setSteps(true); };
+  const go = async () => {
+    if (canPrompt) { if (await prompt()) setHidden(true); return; }
+    if (device === 'ios') setGuide(true); else setSteps(true);
+  };
   return (
     <div className="inst-bar" role="dialog" aria-label={t('inst_title')}>
       <div className="inst-row">
@@ -115,6 +148,7 @@ export function InstallBanner() {
         <button className="inst-x" aria-label={t('inst_later')} onClick={later}><Icon name="close" /></button>
       </div>
       {steps && <InstallSteps device={device} />}
+      {guide && <IosGuide onClose={() => setGuide(false)} />}
     </div>
   );
 }

@@ -2,6 +2,8 @@ import 'server-only';
 import crypto from 'node:crypto';
 import { priceFor } from '@fitnstyle/core';
 import { sbAdmin, serverPublicConfig } from './supabase';
+import { hashEmail, hashPhone, sendCapi } from './meta-server';
+import { serverMarketing } from './platform-server';
 
 const SITE = () => serverPublicConfig().siteUrl;
 
@@ -38,7 +40,34 @@ export async function markFailed(txnRef: string, response: unknown) {
 }
 export async function activate(txnRef: string, response: unknown): Promise<boolean> {
   const { data, error } = await sbAdmin().rpc('activate_subscription', { p_txn_ref: txnRef, p_response: response });
-  return !error && data === true;
+  const ok = !error && data === true;
+  if (ok) void reportPurchase(txnRef);
+  return ok;
+}
+
+/** Tells Meta ads about a paid plan (Conversions API), so campaigns can learn which ads bring paying shops. */
+async function reportPurchase(txnRef: string) {
+  try {
+    const m = await serverMarketing();
+    if (!m.meta_pixel_id || !process.env.META_CAPI_TOKEN) return;
+    const a = sbAdmin();
+    const { data: p } = await a.from('subscription_payments').select('amount, plan, period, shop_id').eq('txn_ref', txnRef).single();
+    if (!p) return;
+    const { data: shop } = await a.from('shops').select('phone, signup_source').eq('id', p.shop_id).single();
+    const { data: own } = await a.from('shop_members').select('user_id').eq('shop_id', p.shop_id).eq('role', 'owner').limit(1).maybeSingle();
+    let email: string | undefined;
+    if (own?.user_id) { const u = await a.auth.admin.getUserById(own.user_id); email = u.data.user?.email || undefined; }
+    const src = (shop?.signup_source || {}) as { fbclid?: string; at?: string };
+    await sendCapi(m.meta_pixel_id, {
+      event_name: 'Purchase', event_id: `pay-${txnRef}`, action_source: 'website', event_source_url: billingUrl('ok'),
+      user_data: {
+        em: hashEmail(email) ? [hashEmail(email)] : undefined, ph: hashPhone(shop?.phone) ? [hashPhone(shop?.phone)] : undefined,
+        external_id: [crypto.createHash('sha256').update(String(p.shop_id)).digest('hex')],
+        fbc: src.fbclid ? `fb.1.${new Date(src.at || Date.now()).getTime()}.${src.fbclid}` : undefined,
+      },
+      custom_data: { currency: 'PKR', value: Number(p.amount), content_name: `${p.plan} ${p.period}`, content_category: 'subscription' },
+    });
+  } catch (e) { console.error('purchase report', e instanceof Error ? e.message : e); }
 }
 export async function pendingRow(txnRef: string) {
   const { data } = await sbAdmin().from('subscription_payments').select('*').eq('txn_ref', txnRef).single();
