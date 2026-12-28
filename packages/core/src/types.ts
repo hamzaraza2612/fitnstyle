@@ -3,7 +3,7 @@ export type Lang = 'en' | 'ur';
 export type OrderStatus = 'booked' | 'cutting' | 'stitching' | 'ready' | 'delivered';
 export const STATUSES: OrderStatus[] = ['booked', 'cutting', 'stitching', 'ready', 'delivered'];
 
-export type PlanKey = 'trial' | 'starter' | 'pro' | 'plus';
+export type PlanKey = 'trial' | 'basic' | 'starter' | 'pro' | 'plus';
 export type Role = 'owner' | 'manager' | 'staff' | 'karigar';
 export type PayMethod = 'cash' | 'jazzcash' | 'easypaisa' | 'bank';
 

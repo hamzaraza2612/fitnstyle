@@ -1359,3 +1359,10 @@ html[data-theme="light"] .themebtn .when-dark { display: none; } html[data-theme
 /* thin "updating" line while the saved copy is replaced by fresh data */
 html[data-syncing="1"] .app::before { content: ""; position: fixed; z-index: 200; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #F2C96E, transparent); background-size: 50% 100%; background-repeat: no-repeat; animation: fnsSync 1s linear infinite; }
 @keyframes fnsSync { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+
+/* five plan cards (Free, Basic, Starter, Pro, Shop Plus) */
+.plans { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.plans.with-free { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+@media (min-width: 1180px) { .plans.with-free { grid-template-columns: repeat(5, minmax(0, 1fr)); } .plans:not(.with-free) { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .plans, .plans.with-free { grid-template-columns: 1fr; } }
+.lp-prices { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); max-width: 980px; }

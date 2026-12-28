@@ -14,6 +14,10 @@ export const TRIAL_DAYS = 14;
 
 export const PLANS: Plan[] = [
   {
+    key: 'basic', monthly: 499, yearly: 4990, maxUsers: 1, maxOrdersPerMonth: 100,
+    features: ['pf_users1', 'pf_orders100', 'pf_customersUnl', 'pf_slips', 'pf_whatsapp', 'pf_urdu', 'pf_offline'],
+  },
+  {
     key: 'starter', monthly: 999, yearly: 9990, maxUsers: 1, maxOrdersPerMonth: 300,
     features: ['pf_users1', 'pf_orders300', 'pf_slips', 'pf_whatsapp', 'pf_urdu', 'pf_family', 'pf_offline'],
   },

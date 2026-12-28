@@ -8,7 +8,7 @@ import { serverMarketing } from './platform-server';
 const SITE = () => serverPublicConfig().siteUrl;
 
 /* ------------------------------------------------------------------ shared */
-export type StartBody = { shopId: string; plan: 'starter' | 'pro' | 'plus'; period: 'monthly' | 'yearly' };
+export type StartBody = { shopId: string; plan: 'basic' | 'starter' | 'pro' | 'plus'; period: 'monthly' | 'yearly' };
 
 export class HttpError extends Error { constructor(public status: number, msg: string) { super(msg); } }
 
@@ -17,7 +17,7 @@ export async function createPending(req: Request, gateway: 'jazzcash' | 'easypai
   const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!token) throw new HttpError(401, 'Not signed in');
   const body = (await req.json()) as StartBody;
-  if (!['starter', 'pro', 'plus'].includes(body.plan) || !['monthly', 'yearly'].includes(body.period)) throw new HttpError(400, 'Bad plan');
+  if (!['basic', 'starter', 'pro', 'plus'].includes(body.plan) || !['monthly', 'yearly'].includes(body.period)) throw new HttpError(400, 'Bad plan');
   const admin = sbAdmin();
   const { data: u, error: ue } = await admin.auth.getUser(token);
   if (ue || !u.user) throw new HttpError(401, 'Session expired');

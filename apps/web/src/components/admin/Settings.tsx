@@ -23,7 +23,7 @@ const FEATURE_INFO: [FeatureKey, string, string][] = [
   ['backup_restore', 'Backup and restore', 'Download a full backup and restore it in Settings. Restore is refused when off.'],
 ];
 
-const PLAN_NAMES: Record<string, string> = { starter: 'Starter', pro: 'Pro', plus: 'Shop Plus' };
+const PLAN_NAMES: Record<string, string> = { basic: 'Basic', starter: 'Starter', pro: 'Pro', plus: 'Shop Plus' };
 
 /** Everything the owner can change for the whole platform. */
 export function Settings() {
@@ -56,7 +56,7 @@ export function Settings() {
           <table className="atable slim">
             <thead><tr><th>Plan</th><th>Monthly (Rs)</th><th>Yearly (Rs)</th><th>Users allowed</th><th>Orders a month</th></tr></thead>
             <tbody>
-              {(['starter', 'pro', 'plus'] as const).map((k) => (
+              {(['basic', 'starter', 'pro', 'plus'] as const).map((k) => (
                 <tr key={k}>
                   <td><b>{PLAN_NAMES[k]}</b></td>
                   <td><input aria-label={`${PLAN_NAMES[k]} monthly price`} inputMode="numeric" value={s.plans[k].monthly} onChange={(e) => setPlan(k, 'monthly', e.target.value)} /></td>

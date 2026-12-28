@@ -238,3 +238,16 @@ await as(A, `select public.set_signup_source('${shopA}', '{"utm_source":"google"
 ok((await sysq(`select signup_source->>'utm_source' as s from shops where id='${shopA}'`)).rows[0].s === 'facebook', 'first source is kept, not overwritten');
 ok((await as(B, `select public.set_signup_source('${shopA}', '{"utm_source":"x"}'::jsonb)`)).error, 'another user cannot set it');
 ok((await as(A, `select public.admin_marketing(30)`)).error, 'marketing report is for the platform owner only');
+
+// ---------------------------------------------------------------- basic plan
+const pl = (await as(null, `select public.get_platform_settings() as s`))[0].s.plans;
+ok(pl.basic && Number(pl.basic.monthly) === 499 && Number(pl.basic.yearly) === 4990 && pl.basic.max_orders === 100 && pl.basic.max_users === 1, 'Basic plan: Rs 499, Rs 4,990 a year, 1 user, 100 orders');
+const dflt = (await sysq(`select public.platform_defaults() as d`)).rows[0].d;
+ok(Number(dflt.plans.starter.monthly) === 999 && Number(dflt.plans.pro.monthly) === 1999 && Number(dflt.plans.plus.monthly) === 2999, 'other plans unchanged');
+ok(dflt.free_plan.on === true && dflt.free_plan.max_customers === 30 && dflt.trial_days === 14, 'free plan and 14-day trial still on by default');
+await sysq(`update shops set plan='basic', paid_until = now() + interval '30 days' where id='${shopB}'`);
+await sysq(`delete from orders where shop_id='${shopB}'`);
+const basicCust = (await sysq(`insert into customers (shop_id,name) values ('${shopB}','Basic C') returning id`)).rows[0].id;
+await sysq(`insert into orders (shop_id,customer_id,items,booking_date,delivery_date) select '${shopB}','${basicCust}','[]'::jsonb, current_date, current_date from generate_series(1,100)`);
+ok((await as(B, `insert into orders (shop_id,customer_id,items,booking_date,delivery_date) values ('${shopB}','${basicCust}','[]'::jsonb,current_date,current_date)`)).error?.includes('ORDER_LIMIT'), 'Basic plan stops at 100 orders a month');
+ok(!(await as(B, `insert into customers (shop_id,name) values ('${shopB}','Many customers ok')`)).error, 'Basic plan has no customer limit');
