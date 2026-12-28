@@ -89,7 +89,7 @@ ok(!(await as(A, `insert into customers (shop_id,name) values ('${shopA}','paid 
 // starter limit
 await db.exec(`reset role; insert into orders (shop_id,no,customer_id,items,delivery_date) select '${shopA}',0,'${cA}','[]',current_date from generate_series(1,298)`);
 const lim = await as(A, `insert into orders (shop_id,no,customer_id,items,delivery_date) values ('${shopA}',0,'${cA}','[]',current_date)`);
-ok(lim.error && lim.error.includes('ORDER_LIMIT'), 'starter plan stops at 300 orders a month');
+ok(!lim.error, 'Unlimited plan (Rs 999) has no monthly order limit');
 // admin
 const na = await as(A, `select * from public.admin_list_shops()`);
 ok(na.error, 'non-admin blocked from admin list');
@@ -241,13 +241,22 @@ ok((await as(A, `select public.admin_marketing(30)`)).error, 'marketing report i
 
 // ---------------------------------------------------------------- basic plan
 const pl = (await as(null, `select public.get_platform_settings() as s`))[0].s.plans;
-ok(pl.basic && Number(pl.basic.monthly) === 499 && Number(pl.basic.yearly) === 4990 && pl.basic.max_orders === 100 && pl.basic.max_users === 1, 'Basic plan: Rs 499, Rs 4,990 a year, 1 user, 100 orders');
+ok(pl.basic && Number(pl.basic.monthly) === 499 && Number(pl.basic.yearly) === 4990 && pl.basic.max_orders === null && pl.basic.max_users === 2 && pl.basic.visible === true, 'Basic plan: Rs 499, Rs 4,990 a year, 2 users, unlimited orders');
+{
+  const d0 = (await sysq(`select public.platform_defaults() as d`)).rows[0].d.plans.starter;
+  ok(Number(d0.monthly) === 999 && d0.max_users === null && d0.max_orders === null && d0.name_en === 'Unlimited', 'Rs 999 plan is unlimited');
+}
+ok(pl.pro.visible === false && pl.plus.visible === false, 'Pro and Shop Plus hidden for now');
 const dflt = (await sysq(`select public.platform_defaults() as d`)).rows[0].d;
-ok(Number(dflt.plans.starter.monthly) === 999 && Number(dflt.plans.pro.monthly) === 1999 && Number(dflt.plans.plus.monthly) === 2999, 'other plans unchanged');
+ok(Number(dflt.plans.pro.monthly) === 1999 && Number(dflt.plans.plus.monthly) === 2999 && dflt.yearly_months === 10, 'hidden plans keep their prices; yearly = 10 months');
 ok(dflt.free_plan.on === true && dflt.free_plan.max_customers === 30 && dflt.trial_days === 14, 'free plan and 14-day trial still on by default');
 await sysq(`update shops set plan='basic', paid_until = now() + interval '30 days' where id='${shopB}'`);
 await sysq(`delete from orders where shop_id='${shopB}'`);
 const basicCust = (await sysq(`insert into customers (shop_id,name) values ('${shopB}','Basic C') returning id`)).rows[0].id;
-await sysq(`insert into orders (shop_id,customer_id,items,booking_date,delivery_date) select '${shopB}','${basicCust}','[]'::jsonb, current_date, current_date from generate_series(1,100)`);
-ok((await as(B, `insert into orders (shop_id,customer_id,items,booking_date,delivery_date) values ('${shopB}','${basicCust}','[]'::jsonb,current_date,current_date)`)).error?.includes('ORDER_LIMIT'), 'Basic plan stops at 100 orders a month');
+await sysq(`insert into orders (shop_id,customer_id,items,booking_date,delivery_date) select '${shopB}','${basicCust}','[]'::jsonb, current_date, current_date from generate_series(1,150)`);
+ok(!(await as(B, `insert into orders (shop_id,customer_id,items,booking_date,delivery_date) values ('${shopB}','${basicCust}','[]'::jsonb,current_date,current_date)`)).error, 'Basic plan has no order limit now (151st order works)');
+const setBasic = (v) => sysq(`update platform_settings set data = data || jsonb_build_object('plans', coalesce(data->'plans','{}'::jsonb) || jsonb_build_object('basic', coalesce(data->'plans'->'basic','{}'::jsonb) || '{"max_orders": ${v}}'::jsonb)) where id=1`);
+await setBasic(100);
+ok((await as(B, `insert into orders (shop_id,customer_id,items,booking_date,delivery_date) values ('${shopB}','${basicCust}','[]'::jsonb,current_date,current_date)`)).error?.includes('ORDER_LIMIT'), 'an order limit set in the Owner console is enforced');
+await setBasic('null');
 ok(!(await as(B, `insert into customers (shop_id,name) values ('${shopB}','Many customers ok')`)).error, 'Basic plan has no customer limit');

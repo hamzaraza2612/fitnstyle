@@ -6,7 +6,7 @@ import { useStore } from '@/lib/store';
 import { useLang } from '@/lib/lang';
 import { sb } from '@/lib/supabase';
 import { PeriodToggle, PlanCards } from '@/components/PlanCards';
-import { usePlatform } from '@/lib/platform';
+import { planName, usePlatform } from '@/lib/platform';
 import { track } from '@/lib/track';
 
 type Hist = { id: string; gateway: string; plan: string; period: string; amount: number; status: string; created_at: string };
@@ -61,7 +61,7 @@ function Billing() {
 
   return (
     <>
-      <div className="page-head"><div><h1>{t('billing_title')}</h1><p className="sub">{t('plan_current')}: <b>{access.mode === 'free' ? t('plan_free') : t(`plan_${data.shop.plan}`)}</b> · {status}</p></div></div>
+      <div className="page-head"><div><h1>{t('billing_title')}</h1><p className="sub">{t('plan_current')}: <b>{access.mode === 'free' ? t('plan_free') : planName(platform, data.shop.plan, lang, t(`plan_${data.shop.plan}`))}</b> · {status}</p></div></div>
       {pay === 'ok' && <div className="banner ok">{t('pay_success')}</div>}
       {pay === 'failed' && <div className="banner bad">{t('pay_failed')}</div>}
       <PeriodToggle period={period} setPeriod={setPeriod} />
@@ -78,7 +78,7 @@ function Billing() {
           <div className="list">
             {hist.map((h) => (
               <div key={h.id} className="row compact static">
-                <span className="r-main"><strong>{t(`plan_${h.plan}` as 'plan_pro')} · {t(h.period as 'monthly')}</strong><small>{fmtDate(h.created_at, lang, true)} · {h.gateway}</small></span>
+                <span className="r-main"><strong>{planName(platform, h.plan, lang, t(`plan_${h.plan}` as 'plan_pro'))} · {t(h.period as 'monthly')}</strong><small>{fmtDate(h.created_at, lang, true)} · {h.gateway}</small></span>
                 <span className="r-amt num">{rs(h.amount)} <span className={`pill ${h.status === 'paid' ? 's-ready' : h.status === 'failed' ? 's-late' : 's-cutting'}`}>{h.status}</span></span>
               </div>
             ))}

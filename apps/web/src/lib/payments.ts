@@ -25,7 +25,13 @@ export async function createPending(req: Request, gateway: 'jazzcash' | 'easypai
   if (!m || !['owner', 'manager'].includes(m.role)) throw new HttpError(403, 'Only the owner or a manager can pay');
   // The owner sets prices in /admin → Settings; fall back to the built-in price list.
   const { data: cfg } = await admin.rpc('get_platform_settings');
-  const dbPrice = Number((cfg as { plans?: Record<string, Record<string, number>> } | null)?.plans?.[body.plan]?.[body.period]);
+  const pcfg = (cfg as { plans?: Record<string, Record<string, number | boolean>> } | null)?.plans?.[body.plan];
+  if (pcfg && pcfg.visible === false) {
+    // A hidden plan can only be renewed by a shop already on it.
+    const { data: sh } = await admin.from('shops').select('plan').eq('id', body.shopId).single();
+    if (sh?.plan !== body.plan) throw new HttpError(400, 'This plan is not offered right now');
+  }
+  const dbPrice = Number(pcfg?.[body.period]);
   const amount = Number.isFinite(dbPrice) && dbPrice > 0 ? dbPrice : priceFor(body.plan, body.period);
   const txnRef = 'FNS' + pkNow().stamp + crypto.randomBytes(2).toString('hex').toUpperCase();
   const { error } = await admin.from('subscription_payments').insert({

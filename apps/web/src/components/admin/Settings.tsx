@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { DEFAULT_PLATFORM, loadPlatform, setPlatformCache, type FeatureKey, type PlatformSettings } from '@/lib/platform';
-import { rpc } from './util';
+import { money, rpc } from './util';
 
 const FEATURE_INFO: [FeatureKey, string, string][] = [
   ['scan', 'Scan slips with the camera', 'Scan slip button on the dashboard and orders page; opens the order from the barcode or QR.'],
@@ -34,7 +34,26 @@ export function Settings() {
   if (!s) return <p className="sub">Loading…</p>;
 
   const num = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.round(Number(v)) || 0));
-  const setPlan = (k: string, f: string, v: string) => setS({ ...s, plans: { ...s.plans, [k]: { ...s.plans[k as 'pro'], [f]: f === 'monthly' || f === 'yearly' ? Number(v) || 0 : num(v) } } });
+  const months = s.yearly_months || 10;
+  const plan = (k: string) => ({ ...DEFAULT_PLATFORM.plans[k as 'pro'], ...(s.plans[k as 'pro'] || {}) });
+  // Yearly price is always worked out from the monthly price: monthly × months charged.
+  const setPlan = (k: string, f: string, v: string) => {
+    const cur = plan(k);
+    const next = f === 'monthly' ? { ...cur, monthly: Number(v.replace(/\D/g, '')) || 0, yearly: (Number(v.replace(/\D/g, '')) || 0) * months } : { ...cur, [f]: num(v) };
+    setS({ ...s, plans: { ...s.plans, [k]: next } });
+  };
+  const setFlag = (k: string, f: 'visible' | 'highlight', v: boolean) => {
+    const plans = { ...s.plans } as PlatformSettings['plans'];
+    if (f === 'highlight' && v) (Object.keys(plans) as (keyof typeof plans)[]).forEach((x) => { plans[x] = { ...plan(x), highlight: false }; });
+    plans[k as 'pro'] = { ...plan(k), ...(plans[k as 'pro'] || {}), [f]: v };
+    setS({ ...s, plans });
+  };
+  const setName = (k: string, f: 'name_en' | 'name_ur', v: string) => setS({ ...s, plans: { ...s.plans, [k]: { ...plan(k), [f]: v } } });
+  const setMonths = (v: string) => {
+    const m = Math.min(12, Math.max(1, Number(v) || 10));
+    const plans = Object.fromEntries(Object.keys(s.plans).map((k) => [k, { ...plan(k), yearly: plan(k).monthly * m }])) as PlatformSettings['plans'];
+    setS({ ...s, yearly_months: m, plans });
+  };
   const save = async () => {
     setBusy(true); setMsg(null);
     try {
@@ -53,21 +72,30 @@ export function Settings() {
       <section className="panel">
         <div className="panel-head"><h2>Plans and prices</h2></div>
         <div className="panel-body scroll">
-          <table className="atable slim">
-            <thead><tr><th>Plan</th><th>Monthly (Rs)</th><th>Yearly (Rs)</th><th>Users allowed</th><th>Orders a month</th></tr></thead>
+          <div className="field ym"><label htmlFor="st-ym">Yearly price = monthly price ×</label>
+            <span className="row-gap"><input id="st-ym" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value)} /> months <span className="hint">({12 - months > 0 ? `${12 - months} months free` : 'no discount'})</span></span></div>
+          <table className="atable slim plantable">
+            <thead><tr><th>Show</th><th>Popular</th><th>Plan</th><th>Name (English)</th><th>Name (Urdu)</th><th>Monthly (Rs)</th><th>Yearly (Rs)</th><th>Users</th><th>Orders a month</th></tr></thead>
             <tbody>
-              {(['basic', 'starter', 'pro', 'plus'] as const).map((k) => (
-                <tr key={k}>
-                  <td><b>{PLAN_NAMES[k]}</b></td>
-                  <td><input aria-label={`${PLAN_NAMES[k]} monthly price`} inputMode="numeric" value={s.plans[k].monthly} onChange={(e) => setPlan(k, 'monthly', e.target.value)} /></td>
-                  <td><input aria-label={`${PLAN_NAMES[k]} yearly price`} inputMode="numeric" value={s.plans[k].yearly} onChange={(e) => setPlan(k, 'yearly', e.target.value)} /></td>
-                  <td><input aria-label={`${PLAN_NAMES[k]} users`} inputMode="numeric" placeholder="Unlimited" value={s.plans[k].max_users ?? ''} onChange={(e) => setPlan(k, 'max_users', e.target.value)} /></td>
-                  <td><input aria-label={`${PLAN_NAMES[k]} orders`} inputMode="numeric" placeholder="Unlimited" value={s.plans[k].max_orders ?? ''} onChange={(e) => setPlan(k, 'max_orders', e.target.value)} /></td>
-                </tr>
-              ))}
+              {(['basic', 'starter', 'pro', 'plus'] as const).map((k) => {
+                const p = plan(k);
+                return (
+                  <tr key={k} className={p.visible === false ? 'dim' : ''}>
+                    <td><input type="checkbox" aria-label={`Show ${PLAN_NAMES[k]}`} checked={p.visible !== false} onChange={(e) => setFlag(k, 'visible', e.target.checked)} /></td>
+                    <td><input type="radio" name="popular" aria-label={`${PLAN_NAMES[k]} most popular`} checked={!!p.highlight} onChange={() => setFlag(k, 'highlight', true)} /></td>
+                    <td><b>{PLAN_NAMES[k]}</b></td>
+                    <td><input aria-label={`${PLAN_NAMES[k]} name`} value={p.name_en || ''} placeholder={PLAN_NAMES[k]} onChange={(e) => setName(k, 'name_en', e.target.value)} /></td>
+                    <td><input aria-label={`${PLAN_NAMES[k]} Urdu name`} dir="rtl" value={p.name_ur || ''} onChange={(e) => setName(k, 'name_ur', e.target.value)} /></td>
+                    <td><input aria-label={`${PLAN_NAMES[k]} monthly price`} inputMode="numeric" value={p.monthly} onChange={(e) => setPlan(k, 'monthly', e.target.value)} /></td>
+                    <td><b className="num">{money(p.monthly * months)}</b></td>
+                    <td><input aria-label={`${PLAN_NAMES[k]} users`} inputMode="numeric" placeholder="Unlimited" value={p.max_users ?? ''} onChange={(e) => setPlan(k, 'max_users', e.target.value)} /></td>
+                    <td><input aria-label={`${PLAN_NAMES[k]} orders`} inputMode="numeric" placeholder="Unlimited" value={p.max_orders ?? ''} onChange={(e) => setPlan(k, 'max_orders', e.target.value)} /></td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
-          <p className="hint">Leave users or orders empty for unlimited. New prices apply to the next payment; plans already paid for keep their dates. The feature lists on the plan cards stay as they are.</p>
+          <p className="hint">Untick Show to hide a plan from the website and billing page; shops already on it keep it and can renew. Leave users or orders empty for unlimited. Every plan has every feature; plans differ only in users and orders. New prices apply to the next payment.</p>
         </div>
       </section>
 

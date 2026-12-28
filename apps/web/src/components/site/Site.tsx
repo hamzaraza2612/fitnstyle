@@ -68,8 +68,9 @@ const FEATS: { icon: string; t: SiteKey; d: SiteKey }[] = [
 
 export function Home() {
   useServiceWorker();
-  const { lang } = useLang();
+  const { lang, t } = useLang();
   const s = useSite();
+  const pf = usePlatform();
   const [period, setPeriod] = useState<'monthly' | 'yearly'>('monthly');
   const qs: [SiteKey, SiteKey][] = [['q1', 'a1'], ['q2', 'a2'], ['q3', 'a3'], ['q4', 'a4'], ['q5', 'a5'], ['q6', 'a6']];
   return (
@@ -181,7 +182,7 @@ export function Home() {
       <section id="pricing" className="s-sec s-pricing light">
         <div className="s-wrap">
           <h2 className="s-h2 c">{s('pricing_title')}</h2>
-          <p className="lead c">{s('pricing_sub')}</p>
+          <p className="lead c">{12 - (pf.yearly_months || 10) > 0 ? t('pricing_sub_dyn', { d: pf.trial_days, n: 12 - (pf.yearly_months || 10) }) : t('pricing_sub_trial', { d: pf.trial_days })}</p>
           <div className="c"><PeriodToggle period={period} setPeriod={setPeriod} /></div>
           <PlanCards period={period} action={(p) => <Link href="/signup" className={`btn block ${p.highlight ? 'gold' : 'outline'}`}>{s('pricing_cta')}</Link>} />
         </div>

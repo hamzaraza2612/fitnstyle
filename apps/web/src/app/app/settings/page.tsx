@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   garmentOf, planOf, orderDue, orderTotal, itemsSummary,
   type GarmentType, type Invite, type Member, type Role, type ShopSettings, type WaTemplates,
@@ -21,6 +21,16 @@ export default function Settings() {
   const s = data.shop;
   const [shop, setShop] = useState({ name: s.name, phone: s.phone, address: s.address, city: s.city, slip_note: s.slip_note });
   const [set, setSet] = useState<ShopSettings>(() => JSON.parse(JSON.stringify(s.settings)));
+  // When fresh data arrives from the server (the app first shows the copy saved on the phone),
+  // refresh the form too, unless the user has already started editing it.
+  const base = useRef({ shop: JSON.stringify(shop), set: JSON.stringify(set) });
+  useEffect(() => {
+    const nextShop = { name: s.name, phone: s.phone, address: s.address, city: s.city, slip_note: s.slip_note };
+    if (JSON.stringify(shop) === base.current.shop) setShop(nextShop);
+    if (JSON.stringify(set) === base.current.set) setSet(JSON.parse(JSON.stringify(s.settings)));
+    base.current = { shop: JSON.stringify(nextShop), set: JSON.stringify(s.settings) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [s]);
   const dis = !canManage;
   const F = usePlatform().features;
 
@@ -163,7 +173,7 @@ function Staff() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { void load(); }, [st.backend]);
   const platform = usePlatform();
-  const plan = plansFrom(platform).find((x) => x.key === st.data.shop.plan) || planOf(st.data.shop.plan);
+  const plan = plansFrom(platform, true).find((x) => x.key === st.data.shop.plan) || planOf(st.data.shop.plan);
   const limit = st.data.shop.plan === 'trial' ? platform.trial_max_users : plan?.maxUsers ?? null;
   const used = m.members.length + m.invites.length;
   const invite = async () => {

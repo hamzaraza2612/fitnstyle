@@ -101,7 +101,7 @@ export function StartView() {
             <h2>{c.price}</h2>
             <div className="lp-prices">
               {pf.free_plan.on && <div className="lp-price"><b>{c.free}</b><span className="num">{rs(0)}</span><small>{c.freeNote}</small></div>}
-              {plans.map((p) => <div key={p.key} className={`lp-price ${p.highlight ? 'hl' : ''}`}><b>{({ basic: 'Basic', starter: 'Starter', pro: 'Pro', plus: 'Shop Plus' } as Record<string, string>)[p.key]}</b><span className="num">{rs(p.monthly)}<em>{c.per}</em></span></div>)}
+              {plans.map((p) => <div key={p.key} className={`lp-price ${p.highlight ? 'hl' : ''}`}><b>{(lang === 'ur' ? p.name_ur : p.name_en) || ({ basic: 'Basic', starter: 'Starter', pro: 'Pro', plus: 'Shop Plus' } as Record<string, string>)[p.key]}</b><span className="num">{rs(p.monthly)}<em>{c.per}</em></span></div>)}
             </div>
             <p className="center"><Link href="/#pricing" className="linkbtn">{c.seeAll}</Link></p>
             <div className="lp-faq">{c.faq.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>

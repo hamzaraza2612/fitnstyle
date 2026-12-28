@@ -332,6 +332,11 @@ const en = {
   ios_step3: 'Tap “Add”. The FitNStyle icon appears on your Home Screen.',
   ios_note: 'Apple only allows apps from outside the App Store this way. It takes 10 seconds and updates itself.',
   wa_float: 'Chat on WhatsApp',
+  save_n_months: '{n} months free',
+  pf_usersN: 'Up to {n} users',
+  pf_ordersN: '{n} orders a month',
+  pricing_sub_dyn: 'Every plan starts with {d} days free. Pay yearly and get {n} months on us.',
+  pricing_sub_trial: 'Every plan starts with {d} days free.',
 } as const;
 
 export type I18nKey = keyof typeof en;
@@ -668,6 +673,11 @@ const ur: Record<I18nKey, string> = {
   ios_step3: '“Add” دبائیں۔ FitNStyle کا آئیکن ہوم اسکرین پر آ جائے گا۔',
   ios_note: 'ایپل اسٹور کے باہر کی ایپ صرف اسی طرح لگانے دیتا ہے۔ 10 سیکنڈ لگتے ہیں اور ایپ خود اپڈیٹ ہوتی ہے۔',
   wa_float: 'واٹس ایپ پر بات کریں',
+  save_n_months: '{n} مہینے مفت',
+  pf_usersN: '{n} یوزرز تک',
+  pf_ordersN: 'مہینے کے {n} آرڈرز',
+  pricing_sub_dyn: 'ہر پلان پر {d} دن مفت۔ سالانہ ادائیگی پر {n} مہینے ہماری طرف سے۔',
+  pricing_sub_trial: 'ہر پلان پر {d} دن مفت۔',
 };
 
 export const DICT: Record<Lang, Record<I18nKey, string>> = { en, ur };

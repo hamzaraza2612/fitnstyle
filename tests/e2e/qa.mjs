@@ -118,7 +118,7 @@ await step('settings', async () => {
   await P.fill('#s-a', 'Shop 4, Main Bazaar');
   await P.click('.page-head button:has-text("Save")');
   await P.waitForTimeout(700);
-  await P.reload(); await P.waitForSelector('#s-a');
+  await P.reload(); await P.waitForSelector('html[data-fresh="1"] #s-a');
   ok(await P.inputValue('#s-a') === 'Shop 4, Main Bazaar', 'shop address saved to the database');
   ok(await P.locator('.garm').count() >= 6, 'default garments are present');
 });
@@ -316,7 +316,7 @@ await step('jazzcash', async () => {
   await P.waitForTimeout(3000);
   ok(!!posted, 'billing page sends the customer to JazzCash');
   const f = Object.fromEntries(new URLSearchParams(posted || ''));
-  ok(f.pp_Amount === '199900' && f.pp_SecureHash === jcHash(f, ENV.JAZZCASH_INTEGRITY_SALT), 'JazzCash request has amount in paisa and a valid secure hash');
+  ok(f.pp_Amount === '49900' && f.pp_SecureHash === jcHash(f, ENV.JAZZCASH_INTEGRITY_SALT), 'JazzCash request has amount in paisa and a valid secure hash');
   const ret = { ...f, pp_ResponseCode: '000', pp_ResponseMessage: 'Success', pp_RetreivalReferenceNo: '123' };
   delete ret.pp_Password; delete ret.pp_SecureHash; ret.pp_SecureHash = jcHash(ret, ENV.JAZZCASH_INTEGRITY_SALT);
 
@@ -340,7 +340,7 @@ await step('jazzcash', async () => {
   r = await fetch(`${BASE}/api/pay/jazzcash/return`, { method: 'POST', body: new URLSearchParams(good), redirect: 'manual' });
   const shop = (await rest('GET', `shops?select=plan,paid_until&id=eq.${state.shopId}`)).data[0];
   const days = (new Date(shop.paid_until) - Date.now()) / 86400000;
-  ok(shop.plan === 'pro' && days > 29 && days < 31, 'plan is Pro for 30 days, and a repeated callback does not add more', `${shop.plan} ${days.toFixed(1)}`);
+  ok(shop.plan === 'basic' && days > 29 && days < 31, 'plan is Basic (Rs 499) for 30 days, and a repeated callback does not add more', `${shop.plan} ${days.toFixed(1)}`);
   await P.unroute('**/sandbox.jazzcash.com.pk/**');
   await P.goto(`${BASE}/app/billing?pay=ok`); await P.waitForSelector('html[data-fresh="1"] .banner.ok');
   ok((await P.locator('.page-head .sub').innerText()).includes('Active until'), 'billing page shows the paid plan');
@@ -352,7 +352,7 @@ await step('easypaisa', async () => {
   let posted = null;
   await P.route('**/easypay/Index.jsf', async (route) => { posted = route.request().postData(); await route.fulfill({ status: 200, body: 'mock', contentType: 'text/html' }); });
   await P.goto(`${BASE}/app/billing`); await P.waitForSelector('.plan');
-  await P.locator('.plan:has-text("Starter") button:has-text("Pay with Easypaisa")').click();
+  await P.locator('.plan:has(h3:text-is("Unlimited")) button:has-text("Pay with Easypaisa")').click();
   await P.waitForTimeout(3000);
   const f = Object.fromEntries(new URLSearchParams(posted || ''));
   ok(f.amount === '999.0' && !!f.merchantHashedReq && f.postBackURL.endsWith('/api/pay/easypaisa/return'), 'Easypaisa request has amount, hash and return address');
@@ -418,16 +418,17 @@ await step('admin', async () => {
   await P.locator(`tr:has-text("${STAFF}") button:has-text("Unblock")`).click(); await P.waitForTimeout(800);
   ok(!!(await tokenFor(STAFF)), 'an unblocked user can sign in again');
   // Settings: a new price shows on the website at once; then put it back.
-  await P.click('.atabs button:has-text("Settings")'); await P.waitForSelector('[aria-label="Pro monthly price"]');
-  await P.fill('[aria-label="Pro monthly price"]', '2222'); await P.click('button:has-text("Save settings")'); await P.waitForSelector('.banner.ok');
+  await P.click('.atabs button:has-text("Settings")'); await P.waitForSelector('[aria-label="Basic monthly price"]');
+  await P.fill('[aria-label="Basic monthly price"]', '2222'); await P.click('button:has-text("Save settings")'); await P.waitForSelector('.banner.ok');
   const pub = await (await fetch(`${BASE}/rest/v1/rpc/get_platform_settings`, { method: 'POST', headers: { apikey: ENV.ANON_KEY, 'content-type': 'application/json' }, body: '{}' })).json();
-  ok(pub.plans.pro.monthly === 2222, 'owner changes a plan price in Settings');
+  ok(pub.plans.basic.monthly === 2222, 'owner changes a plan price in Settings');
+  ok(pub.plans.basic.yearly === 22220, 'yearly price is worked out by itself (10 months)', String(pub.plans.basic.yearly));
   const site = await newPage(); await site.page.goto(`${BASE}/#pricing`); await site.page.waitForSelector('.plan.hl');
   const shown = await site.page.waitForFunction(() => document.querySelector('.plan.hl')?.textContent?.includes('2,222'), null, { timeout: 10000 }).then(() => true, () => false);
   if (!shown) console.log('   pro card shows:', (await site.page.locator('.plan.hl').innerText()).replace(/\n/g, ' | '));
   ok(shown, 'the website shows the new price');
   await site.ctx.close();
-  await P.fill('[aria-label="Pro monthly price"]', '1999'); await P.click('button:has-text("Save settings")'); await P.waitForTimeout(800);
+  await P.fill('[aria-label="Basic monthly price"]', '499'); await P.click('button:has-text("Save settings")'); await P.waitForTimeout(800);
   // Payments and the activity log.
   await P.click('.atabs button:has-text("Payments")'); await P.waitForSelector('.atable');
   ok((await P.locator('.atable').innerText()).includes(SHOP2), 'admin sees every subscription payment');
